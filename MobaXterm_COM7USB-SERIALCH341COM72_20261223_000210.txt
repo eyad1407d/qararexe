@@ -1,0 +1,3302 @@
+
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~# ls -lh /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.txt /tmp/ERO1
+-DIAG-EXPORT/
+-rw-------    1 root     root      139.9K Jan  1 02:08 /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.txt
+
+/tmp/ERO1-DIAG-EXPORT/:
+-rw-------    1 root     root         105 Jan  1 02:08 ERO1-FULL-READONLY-DIAGNOSTIC.sha256
+-rw-------    1 root     root      139.9K Jan  1 02:08 ERO1-FULL-READONLY-DIAGNOSTIC.txt
+-rw-------    1 root     root       27.7K Jan  1 02:08 ERO1-FULL-READONLY-DIAGNOSTIC.txt.gz
+root@ERO1-OpenWrt-RAM:~# grep -nE '{3,}|[[]+\]' /tmp/ERO1-FULL-READONLY-DIAGNOST
+IC.txt | head -n 100
+grep: bad regex '{3,}|[[]+\]': Repetition not preceded by valid expression
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~#
+root@ERO1-OpenWrt-RAM:~# cat /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.txt
+
+================================================================
+### ERO1 DIAGNOSTIC HEADER
+================================================================
+Mode: READ-ONLY runtime diagnostic
+No flash/MTD/NVRAM writes; no radio changes; no service restarts; no stress tests.
+Start time reported by device: Thu Jan  1 02:07:59 UTC 1970
+Kernel: Linux ERO1-OpenWrt-RAM 4.1.51 #2 SMP PREEMPT Tue Dec 3 11:33:58 CST 2019 armv7l GNU/Linux
+Hostname: /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.sh: line 88: hostname: not found
+
+================================================================
+### 01 - BOARD / FIRMWARE / OS
+================================================================
+
+### COMMAND: ubus call system board
+{
+        "kernel": "4.1.51",
+        "hostname": "ERO1-OpenWrt-RAM",
+        "system": "ARMv7 Processor rev 5 (v7l)",
+        "model": "Broadcom BCM947189",
+        "board_name": "brcm,bcm947189",
+        "rootfs_type": "initramfs",
+        "release": {
+                "distribution": "OpenWrt",
+                "version": "SNAPSHOT",
+                "revision": "r0-14d187f",
+                "target": "bcm53xx/generic",
+                "description": "OpenWrt SNAPSHOT r0-14d187f"
+        }
+}
+[exit_code=0]
+
+### COMMAND: ubus call system info
+{
+        "localtime": 7679,
+        "uptime": 7680,
+        "load": [
+                1088,
+                1632,
+                96
+        ],
+        "memory": {
+                "total": 260943872,
+                "free": 117555200,
+                "shared": 0,
+                "buffered": 0,
+                "available": 117678080,
+                "cached": 40923136
+        },
+        "root": {
+                "total": 0,
+                "free": 0,
+                "used": 0,
+                "avail": 0
+        },
+        "tmp": {
+                "total": 0,
+                "free": 0,
+                "used": 0,
+                "avail": 0
+        },
+        "swap": {
+                "total": 0,
+                "free": 0
+        }
+}
+[exit_code=0]
+
+### COMMAND: cat /etc/openwrt_release
+DISTRIB_ID='OpenWrt'
+DISTRIB_RELEASE='SNAPSHOT'
+DISTRIB_REVISION='r0-14d187f'
+DISTRIB_TARGET='bcm53xx/generic'
+DISTRIB_ARCH='arm_cortex-a9'
+DISTRIB_DESCRIPTION='OpenWrt SNAPSHOT r0-14d187f'
+DISTRIB_TAINTS='no-all'
+[exit_code=0]
+
+### COMMAND: cat /etc/os-release
+NAME="OpenWrt"
+VERSION="SNAPSHOT"
+ID="openwrt"
+ID_LIKE="lede openwrt"
+PRETTY_NAME="OpenWrt SNAPSHOT"
+VERSION_ID="snapshot"
+HOME_URL="https://openwrt.org/"
+BUG_URL="https://bugs.openwrt.org/"
+SUPPORT_URL="https://forum.openwrt.org/"
+FIRMWARE_URL="https://downloads.openwrt.org/"
+BUILD_ID="r0-14d187f"
+OPENWRT_BOARD="bcm53xx/generic"
+OPENWRT_ARCH="arm_cortex-a9"
+OPENWRT_TAINTS="no-all"
+OPENWRT_DEVICE_MANUFACTURER="OpenWrt"
+OPENWRT_DEVICE_MANUFACTURER_URL="https://openwrt.org/"
+OPENWRT_DEVICE_PRODUCT="Generic"
+OPENWRT_DEVICE_REVISION="v0"
+OPENWRT_RELEASE="OpenWrt SNAPSHOT r0-14d187f"
+OPENWRT_BUILD_DATE="1797281349"
+[exit_code=0]
+
+### COMMAND: cat /etc/banner
+  _______                     ________        __
+ |       |.-----.-----.-----.|  |  |  |.----.|  |_
+ |   -   ||  _  |  -__|     ||  |  |  ||   _||   _|
+ |_______||   __|_____|__|__||________||__|  |____|
+          |__| W I R E L E S S   F R E E D O M
+ -----------------------------------------------------
+ OpenWrt SNAPSHOT, r0-14d187f
+ -----------------------------------------------------
+[exit_code=0]
+
+### COMMAND: uname -a
+Linux ERO1-OpenWrt-RAM 4.1.51 #2 SMP PREEMPT Tue Dec 3 11:33:58 CST 2019 armv7l GNU/Linux
+[exit_code=0]
+
+### COMMAND: date -R
+Thu, 01 Jan 1970 02:07:59 +0000
+[exit_code=0]
+
+### COMMAND: uptime
+ 02:07:59 up  2:08,  load average: 0.01, 0.02, 0.00
+[exit_code=0]
+
+### FILE: kernel command line (/proc/cmdline)
+console=ttyS0,115200 earlycon=ns16550,mmio,0x18000300,115200n8 rdinit=/init
+
+### SHELL: device tree model
+Broadcom BCM947189
+[exit_code=0]
+
+### SHELL: device tree compatible
+brcm,bcm947189
+[exit_code=0]
+
+================================================================
+### 02 - CPU / SOC / MEMORY
+================================================================
+
+### FILE: CPU info (/proc/cpuinfo)
+processor       : 0
+model name      : ARMv7 Processor rev 5 (v7l)
+BogoMIPS        : 1765.37
+Features        : half thumb fastmult edsp tls idiva idivt lpae
+CPU implementer : 0x41
+CPU architecture: 7
+CPU variant     : 0x0
+CPU part        : 0xc07
+CPU revision    : 5
+
+Hardware        : Generic DT based system
+Revision        : 0000
+Serial=<REDACTED>
+
+### FILE: memory info (/proc/meminfo)
+MemTotal:         254828 kB
+MemFree:          114884 kB
+MemAvailable:     115004 kB
+Buffers:               0 kB
+Cached:            39964 kB
+SwapCached:            0 kB
+Active:            23400 kB
+Inactive:          19352 kB
+Active(anon):       2788 kB
+Inactive(anon):        0 kB
+Active(file):      20612 kB
+Inactive(file):    19352 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:          2808 kB
+Mapped:             5880 kB
+Shmem:                 0 kB
+Slab:              88136 kB
+SReclaimable:       1228 kB
+SUnreclaim:        86908 kB
+KernelStack:         424 kB
+PageTables:          260 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:      127412 kB
+Committed_AS:       5696 kB
+VmallocTotal:     761856 kB
+VmallocUsed:       28172 kB
+VmallocChunk:     710612 kB
+
+### FILE: vmstat (/proc/vmstat)
+nr_free_pages 28738
+nr_alloc_batch 1009
+nr_inactive_anon 0
+nr_active_anon 697
+nr_inactive_file 4838
+nr_active_file 5153
+nr_unevictable 0
+nr_mlock 0
+nr_anon_pages 702
+nr_mapped 1470
+nr_file_pages 9991
+nr_dirty 0
+nr_writeback 0
+nr_slab_reclaimable 307
+nr_slab_unreclaimable 21727
+nr_page_table_pages 65
+nr_kernel_stack 53
+nr_unstable 0
+nr_bounce 0
+nr_vmscan_write 0
+nr_vmscan_immediate_reclaim 0
+nr_writeback_temp 0
+nr_isolated_anon 0
+nr_isolated_file 0
+nr_shmem 0
+nr_dirtied 0
+nr_written 0
+nr_pages_scanned 0
+workingset_refault 0
+workingset_activate 0
+workingset_nodereclaim 0
+nr_anon_transparent_hugepages 0
+nr_free_cma 0
+nr_dirty_threshold 6517
+nr_dirty_background_threshold 3258
+
+### FILE: loadavg (/proc/loadavg)
+0.02 0.02 0.00 2/52 1583
+
+### FILE: interrupts (/proc/interrupts)
+           CPU0
+ 18:    7678497       GIC  27 Edge      arch_timer
+ 20:     117275       GIC  32 Level     brcm_20, serial
+ 21:     225471       GIC  33 Level     wl1
+ 22:       7309       GIC  34 Level     dhdpcie:0000:01:00.0, wl0
+ 24:          0       GIC  37 Level     bcmenet0
+ 25:      13186       GIC  38 Level     bcmenet1
+IPI0:          0  CPU wakeup interrupts
+IPI1:          0  Timer broadcast interrupts
+IPI2:          0  Rescheduling interrupts
+IPI3:          0  Function call interrupts
+IPI4:          0  Single function call interrupts
+IPI5:          0  CPU stop interrupts
+IPI6:          0  IRQ work interrupts
+IPI7:          0  completion interrupts
+Err:          0
+
+### FILE: softirqs (/proc/softirqs)
+                    CPU0
+          HI:          0
+       TIMER:    7676936
+      NET_TX:       1531
+      NET_RX:        646
+       BLOCK:          0
+BLOCK_IOPOLL:          0
+     TASKLET:     225471
+       SCHED:          0
+     HRTIMER:          0
+         RCU:      39275
+
+### FILE: iomem (/proc/iomem)
+00000000-0fffffff : System RAM
+  00018000-0049cd47 : Kernel code
+  004cc000-005249d7 : Kernel data
+10000000-17ffffff : PCIe Outbound Window, Port 0
+  10000000-10bfffff : PCI Bus 0000:01
+    10000000-107fffff : 0000:01:00.0
+    10800000-10807fff : 0000:01:00.0
+  10c00000-10cfffff : PCI Bus 0000:01
+    10c00000-10cfffff : 0000:01:00.0
+  10d00000-10d00fff : 0000:00:01.0
+  10d01000-10d01fff : 0000:00:0a.0
+  10d02000-10d027ff : 0000:00:01.0
+  10d02800-10d02fff : 0000:00:0a.0
+18000300-180003ff : serial
+18002000-18002fff : bcm947xx-pcie.0
+
+### FILE: ioports (/proc/ioports)
+
+### COMMAND: free
+              total        used        free      shared  buff/cache   available
+Mem:         254828       98836      114800           0       41192      114920
+Swap:             0           0           0
+[exit_code=0]
+
+### COMMAND: top snapshot
+Mem: 140028K used, 114800K free, 0K shrd, 0K buff, 39972K cached
+CPU:   0% usr   9% sys   0% nic  90% idle   0% io   0% irq   0% sirq
+Load average: 0.02 0.02 0.00 1/53 1603
+  PID  PPID USER     STAT   RSS %RSS %CPU COMMAND
+ 1025     1 root     S     4676   2%   0% /usr/sbin/uhttpd -f -h /www -r ERO1-OpenWrt-RAM -x /cgi-bin -t 60 -T 30 -k 20 -A 1 -n 3 -N 100 -R -p 0.0.0.0:80 -p [::]:80 -C /etc/uhttpd.crt -K /etc/uhttpd.key -s 0.0.0.0:443 -s [::]:443
+  858     1 root     S     2052   1%   0% /sbin/netifd -l 2
+  670     1 root     S     1708   1%   0% /sbin/rpcd -s /var/run/ubus/ubus.sock -t 30
+ 1206   456 root     S     1092   0%   0% -ash
+ 1524  1206 root     S      992   0%   0% {ERO1-FULL-READO} /bin/sh /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.sh
+    1     0 root     S      940   0%   0% /sbin/procd
+ 1201     1 nobody   S      928   0%   0% /usr/sbin/dnsmasq --conf-file=/dev/null --no-hosts --interface=br-guest --bind-interfaces --except-interface=lo --port=53 --resolv-file=/tmp/resolv.conf.d/resolv.conf.auto --dhcp-range=192.168.50.100,192.168.50.199,255.255.255.0,12h --dhcp-option=option:router,192.168.50.1 --dhcp-option=option:dns-server,192.168.50.1 --dhcp-authoritative --dhcp-leasefile=/tmp/ero1-wifi/dhcp.leases --pid-file=/var/run
+ 1603  1600 root     R      916   0%   0% top -b -n 1
+ 1602  1601 root     S      900   0%   0% sed -E -e s/((password|passwd|passphrase|psk|secret|token|private_key|radius_secret|wpa_key|sae_password|wep_key|auth_secret|key|username|identity)[[:space:]]*[=:][[:space:]]*).*/\1<REDACTED>/I -e s/(serial|serialnum|uuid|device_id)[[:space:]]*[=:][[:space:]]*.*/\1=<REDACTED>/I -e s/(client provides name: <REDACTED>
+ 1600  1524 root     S      872   0%   0% {ERO1-FULL-READO} /bin/sh /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.sh
+  456     1 root     S      852   0%   0% /bin/login -f root
+  794     1 root     S      844   0%   0% /usr/sbin/dropbear -F -P /var/run/dropbear.main.pid -p 22 -K 300 -T 3
+  455     1 ubus     S      804   0%   0% /sbin/ubusd
+  615     1 logd     S      648   0%   0% /sbin/logd -S 64
+  479     1 root     S      644   0%   0% /sbin/urngd
+ 1601  1524 root     S      600   0%   0% {ERO1-FULL-READO} /bin/sh /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.sh
+ 1166   858 root     S      572   0%   0% udhcpc -p /var/run/udhcpc-eth0.pid -s /lib/netifd/dhcp.script -f -t 0 -i eth0 -x hostname:ERO1-OpenWrt-RAM -R -O 121
+  326     2 root     SW       0   0%   0% [dhd_watchdog_th]
+  104     2 root     SW       0   0%   0% [skb_free_task]
+    3     2 root     SW       0   0%   0% [ksoftirqd/0]
+    7     2 root     SW       0   0%   0% [rcu_preempt]
+  266     2 root     SW       0   0%   0% [bcmsw_rx]
+    4     2 root     SW       0   0%   0% [kworker/0:0]
+  258     2 root     SW       0   0%   0% [fc_task]
+  273     2 root     SW       0   0%   0% [bcmsw]
+  327     2 root     SW       0   0%   0% [dhd0_dpc]
+   11     2 root     SW       0   0%   0% [watchdog/0]
+  259     2 root     SW       0   0%   0% [bcmFlwStatsTask]
+  337     2 root     SW       0   0%   0% [wl1-kthrd]
+  947     2 root     SW       0   0%   0% [kworker/0:2]
+   14     2 root     SW       0   0%   0% [kworker/u2:1]
+    6     2 root     SW       0   0%   0% [kworker/u2:0]
+  124     2 root     SW       0   0%   0% [fsnotify_mark]
+  123     2 root     SWN      0   0%   0% [kswapd0]
+  204     2 root     SW       0   0%   0% [cfinteractive]
+   94     2 root     SW<      0   0%   0% [bioset]
+  282     2 root     SW       0   0%   0% [fc_wfd_defer]
+  227     2 root     SW<      0   0%   0% [deferwq]
+  340     2 root     SW       0   0%   0% [wfd1-thrd]
+  328     2 root     SW       0   0%   0% [wfd0-thrd]
+   93     2 root     SW<      0   0%   0% [crypto]
+   97     2 root     SW<      0   0%   0% [kblockd]
+  105     2 root     SW       0   0%   0% [bcmFapDrv]
+  215     2 root     SW<      0   0%   0% [linkwatch]
+   13     2 root     SW       0   0%   0% [kdevtmpfs]
+   10     2 root     SW       0   0%   0% [migration/0]
+   12     2 root     SW<      0   0%   0% [khelper]
+    8     2 root     SW       0   0%   0% [rcu_sched]
+    2     0 root     SW       0   0%   0% [kthreadd]
+    5     2 root     SW<      0   0%   0% [kworker/0:0H]
+    9     2 root     SW       0   0%   0% [rcu_bh]
+   91     2 root     SW<      0   0%   0% [writeback]
+  216     2 root     SW<      0   0%   0% [ipv6_addrconf]
+[exit_code=0]
+
+### COMMAND: vmstat snapshot
+[NOT INSTALLED: vmstat]
+
+================================================================
+### 03 - KERNEL / MODULES / FEATURES
+================================================================
+
+### COMMAND: kernel modules (lsmod)
+bcm_bpm                 9753  0 [permanent]
+bcm_enet              132379  1 wl
+bcmmcast               49999  3 dhd,wlemf,wfd
+bcmvlan                86074  0
+chipinfo                1259  0
+dhd                   438200  0
+pktflow               187991  0
+wfd                    28196  2 wl,dhd
+wl                   5617841  0
+wlcsm                   5541  3 wl,dhd,wlemf
+wlemf                  58644  2 wl,dhd
+[exit_code=0]
+
+### FILE: proc modules (/proc/modules)
+wl 5617841 0 - Live 0xbf14c000 (P)
+dhd 438200 0 - Live 0xbf0c6000
+wlemf 58644 2 wl,dhd, Live 0xbf0b0000 (P)
+wlcsm 5541 3 wl,dhd,wlemf, Live 0xbf0ab000 (P)
+bcmvlan 86074 0 - Live 0xbf08d000 (P)
+wfd 28196 2 wl,dhd, Live 0xbf082000
+bcmmcast 49999 3 dhd,wlemf,wfd, Live 0xbf06f000
+bcm_enet 132379 1 wl, Live 0xbf042000
+pktflow 187991 0 - Live 0xbf00b000 (P)
+chipinfo 1259 0 - Live 0xbf007000 (P)
+bcm_bpm 9753 0 [permanent], Live 0xbf000000 (P)
+
+### FILE: proc devices (/proc/devices)
+Character devices:
+  1 mem
+  2 pty
+  3 ttyp
+  4 ttyS
+  5 /dev/tty
+  5 /dev/console
+  5 /dev/ptmx
+ 10 misc
+ 90 mtd
+108 ppp
+128 ptm
+136 pts
+3002 fcache
+3004 bpm
+3006 chipinfo
+3023 bcmvlan
+3038 blog
+254 brcmboard
+
+Block devices:
+  1 ramdisk
+259 blkext
+  7 loop
+ 31 mtdblock
+254 ubiblock
+
+### FILE: proc filesystems (/proc/filesystems)
+nodev   sysfs
+nodev   rootfs
+nodev   ramfs
+nodev   bdev
+nodev   proc
+nodev   tmpfs
+nodev   devtmpfs
+nodev   debugfs
+nodev   sockfs
+nodev   pipefs
+nodev   devpts
+        squashfs
+nodev   jffs2
+nodev   autofs
+nodev   ubifs
+
+### FILE: proc version (/proc/version)
+Linux version 4.1.51 (sungeyu@ubuntu151) (gcc version 5.5.0 (Buildroot 2017.11.1) ) #2 SMP PREEMPT Tue Dec 3 11:33:58 CST 2019
+
+### SHELL: kernel config flags (USB / bridge / netfilter / wireless)
+CONFIG_BPF=y
+CONFIG_NETFILTER=y
+CONFIG_BRIDGE=y
+CONFIG_VLAN_8021Q=y
+CONFIG_WIRELESS=y
+CONFIG_DEVTMPFS=y
+CONFIG_MTD=y
+CONFIG_USB_SUPPORT=y
+CONFIG_SQUASHFS=y
+[exit_code=0]
+
+### COMMAND: available modules directory
+drwxr-sr-x    3 root     root           0 Dec 21  2026 .
+drwxr-xr-x   11 root     root           0 Jan 27  2024 ..
+drwxr-sr-x    3 root     root           0 Dec 21  2026 4.1.51
+[exit_code=0]
+
+### COMMAND: kernel module dependency file
+cat: can't open '/lib/modules/4.1.51/modules.dep': No such file or directory
+[exit_code=1]
+
+================================================================
+### 04 - PCI / BUS / DEVICE INVENTORY
+================================================================
+
+### FILE: PCI devices (proc) (/proc/bus/pci/devices)
+0000    14e4d145        16                     0                       0                      0                0                       0                       0               0                       0                       0                       0                       0                       0                       0               0        pcieport
+0008    14e443c8        15              10d00000                       0                      0                0                       0                       0        10d02000                    1000                       0                       0                       0                       0                       0             800        wl
+0050    14e443c8        1a              10d01000                       0                      0                0                       0                       0        10d02800                    1000                       0                       0                       0                       0                       0             800
+0100    14e44365        16              10800004                       0               10000004                0                10c0000c                       0               0                    8000                       0                  800000                       0                  100000                       0               0        pcieh
+
+### COMMAND: PCI sysfs device inventory
+--- /sys/bus/pci/devices/0000:00:00.0
+vendor=0x14e4
+device=0xd145
+class=0x060400
+irq=22
+--- /sys/bus/pci/devices/0000:00:01.0
+vendor=0x14e4
+device=0x43c8
+class=0x028000
+irq=21
+--- /sys/bus/pci/devices/0000:00:0a.0
+vendor=0x14e4
+device=0x43c8
+class=0x028000
+irq=26
+--- /sys/bus/pci/devices/0000:01:00.0
+vendor=0x14e4
+device=0x4365
+class=0x028000
+irq=22
+[exit_code=0]
+
+### COMMAND: platform devices
+/sys/bus/platform/devices/18000300.serial
+/sys/bus/platform/devices/18311000.interrupt-controller
+/sys/bus/platform/devices/alarmtimer
+/sys/bus/platform/devices/bcm947xx-pcie.0
+/sys/bus/platform/devices/brcm-legacy
+/sys/bus/platform/devices/chipcommonA
+/sys/bus/platform/devices/serial8250
+/sys/bus/platform/devices/timer
+[exit_code=0]
+
+### COMMAND: I2C devices
+[exit_code=0]
+
+### COMMAND: SPI devices
+[exit_code=0]
+
+### COMMAND: USB devices
+[exit_code=0]
+
+### COMMAND: USB sysfs controllers
+ls: /sys/bus/usb: No such file or directory
+[exit_code=1]
+
+### COMMAND: device nodes - buses and radios
+ls: /dev/mtd*: No such file or directory
+ls: /dev/mmc*: No such file or directory
+ls: /dev/sd*: No such file or directory
+ls: /dev/gpiochip*: No such file or directory
+ls: /dev/wl*: No such file or directory
+crw-rw-rw-    1 root     root        5,   0 Jan  1 00:00 /dev/tty
+crw-------    1 root     root        4,  64 Jan  1 02:07 /dev/ttyS0
+crw-rw----    1 root     dialout     4,  65 Jan  1 00:00 /dev/ttyS1
+crw-rw----    1 root     dialout     3,   0 Jan  1 00:00 /dev/ttyp0
+crw-rw----    1 root     dialout     3,   1 Jan  1 00:00 /dev/ttyp1
+crw-rw----    1 root     dialout     3,   2 Jan  1 00:00 /dev/ttyp2
+crw-rw----    1 root     dialout     3,   3 Jan  1 00:00 /dev/ttyp3
+crw-rw----    1 root     dialout     3,   4 Jan  1 00:00 /dev/ttyp4
+crw-rw----    1 root     dialout     3,   5 Jan  1 00:00 /dev/ttyp5
+crw-rw----    1 root     dialout     3,   6 Jan  1 00:00 /dev/ttyp6
+crw-rw----    1 root     dialout     3,   7 Jan  1 00:00 /dev/ttyp7
+crw-rw----    1 root     dialout     3,   8 Jan  1 00:00 /dev/ttyp8
+crw-rw----    1 root     dialout     3,   9 Jan  1 00:00 /dev/ttyp9
+crw-rw----    1 root     dialout     3,  10 Jan  1 00:00 /dev/ttypa
+crw-rw----    1 root     dialout     3,  11 Jan  1 00:00 /dev/ttypb
+crw-rw----    1 root     dialout     3,  12 Jan  1 00:00 /dev/ttypc
+crw-rw----    1 root     dialout     3,  13 Jan  1 00:00 /dev/ttypd
+crw-rw----    1 root     dialout     3,  14 Jan  1 00:00 /dev/ttype
+crw-rw----    1 root     dialout     3,  15 Jan  1 00:00 /dev/ttypf
+crw-------    1 root     root       10,  59 Jan  1 00:00 /dev/ubi_ctrl
+[exit_code=1]
+
+================================================================
+### 05 - STORAGE / NAND METADATA (NO RAW FLASH READ)
+================================================================
+
+### FILE: MTD partition table (/proc/mtd)
+dev:    size   erasesize  name
+
+### FILE: block partition table (/proc/partitions)
+major minor  #blocks  name
+
+   1        0      16384 ram0
+
+### COMMAND: mounts
+rootfs on / type rootfs (rw)
+devtmpfs on /dev type devtmpfs (rw,relatime,mode=0755)
+proc on /proc type proc (rw,relatime)
+sysfs on /sys type sysfs (rw,relatime)
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev,relatime,mode=1777)
+tmpfs on /tmp type tmpfs (rw,nosuid,nodev,noatime,mode=01777)
+tmpfs on /dev type tmpfs (rw,nosuid,noexec,noatime,mode=0755,size=512K)
+devpts on /dev/pts type devpts (rw,nosuid,noexec,noatime,mode=600)
+[exit_code=0]
+
+### COMMAND: df -h
+Filesystem                Size      Used Available Use% Mounted on
+[exit_code=0]
+
+### COMMAND: df -i
+df: unrecognized option: i
+BusyBox v1.38.0 (2026-05-13 02:19:59 UTC) multi-call binary.
+
+Usage: df [-PkmhT] [-t TYPE] [FILESYSTEM]...
+
+Print filesystem usage statistics
+
+        -P      POSIX output format
+        -k      1024-byte blocks (default)
+        -m      1M-byte blocks
+        -h      Human readable (e.g. 1K 243M 2G)
+        -T      Print filesystem type
+        -t TYPE Print only mounts of this type
+[exit_code=1]
+
+### COMMAND: MTD sysfs metadata
+[exit_code=0]
+
+### COMMAND: UBI sysfs metadata
+[exit_code=0]
+
+### COMMAND: block device metadata
+--- /sys/class/block/loop0
+size=0
+ro=0
+removable=0
+--- /sys/class/block/loop1
+size=0
+ro=0
+removable=0
+--- /sys/class/block/loop2
+size=0
+ro=0
+removable=0
+--- /sys/class/block/loop3
+size=0
+ro=0
+removable=0
+--- /sys/class/block/ram0
+size=32768
+ro=0
+removable=0
+[exit_code=0]
+
+================================================================
+### 06 - NETWORK INTERFACES / ETHERNET / ROUTING
+================================================================
+
+### COMMAND: ifconfig -a
+bcmsw     Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:13197 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:94 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:1745783 (1.6 MiB)  TX bytes:8553 (8.3 KiB)
+          Base address:0x5220
+
+br-guest  Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          inet addr:192.168.50.1  Bcast:0.0.0.0  Mask:255.255.255.0
+          inet6 addr: fe80::b8:c2ff:fe50:8687/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:815 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:125 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:139109 (135.8 KiB)  TX bytes:23754 (23.1 KiB)
+
+eth0      Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          inet addr:192.168.5.118  Bcast:192.168.5.255  Mask:255.255.255.0
+          inet6 addr: fe80::2b8:c2ff:fed2:f3cf/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:13197 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:94 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:1745783 (1.6 MiB)  TX bytes:8553 (8.3 KiB)
+
+
+ifb0      Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          BROADCAST NOARP  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:32
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+ifb1      Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          BROADCAST NOARP  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:32
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+ip6tnl0   Link encap:UNSPEC  HWaddr 00-00-00-00-00-00-00-00-00-00-00-00-00-00-00-00
+          NOARP  MTU:1452  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+lo        Link encap:Local Loopback
+          inet addr:127.0.0.1  Mask:255.0.0.0
+          inet6 addr: ::1/128 Scope:Host
+          UP LOOPBACK RUNNING  MTU:65536  Metric:1
+          RX packets:2 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:2 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:152 (152.0 B)  TX bytes:152 (152.0 B)
+
+sit0      Link encap:IPv6-in-IPv4
+          NOARP  MTU:1480  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:0
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+wl0       Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          inet6 addr: fe80::2b8:c2ff:fe50:8686/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:4 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:7 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+wl0.1     Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          inet6 addr: fe80::b8:c2ff:fe50:8687/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:1 overruns:0 frame:0
+          TX packets:240 errors:0 dropped:2 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:0 (0.0 B)  TX bytes:59706 (58.3 KiB)
+
+wl0.2     Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          inet6 addr: fe80::b8:c2ff:fe50:8688/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:0 errors:0 dropped:0 overruns:0 frame:0
+          TX packets:0 errors:0 dropped:7 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:0 (0.0 B)  TX bytes:0 (0.0 B)
+
+wl1       Link encap:Ethernet  HWaddr XX:XX:XX:XX:XX:XX
+          inet6 addr: fe80::2b8:c2ff:fe50:8685/64 Scope:Link
+          UP BROADCAST RUNNING MULTICAST  MTU:1500  Metric:1
+          RX packets:809 errors:0 dropped:0 overruns:0 frame:56371
+          TX packets:413 errors:0 dropped:0 overruns:0 carrier:0
+          collisions:0 txqueuelen:1000
+          RX bytes:150399 (146.8 KiB)  TX bytes:92146 (89.9 KiB)
+          Interrupt:21
+
+[exit_code=0]
+
+### COMMAND: ip link show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN
+    link/loopback XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+2: ifb0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN qlen 32
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+3: ifb1: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN qlen 32
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+4: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN
+    link/sit 0.0.0.0 brd 0.0.0.0
+5: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN
+    link/tunnel6 XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:00:00:00:00 brd XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:00:00:00:00
+6: bcmsw: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noop state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+7: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+8: wl0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+9: wl1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast master br-guest state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+10: wl0.1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast master br-guest state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+11: wl0.2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+12: br-guest: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+[exit_code=0]
+
+### COMMAND: ip address show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN
+    link/loopback XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: ifb0: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN qlen 32
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+3: ifb1: <BROADCAST,NOARP> mtu 1500 qdisc noop state DOWN qlen 32
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+4: sit0@NONE: <NOARP> mtu 1480 qdisc noop state DOWN
+    link/sit 0.0.0.0 brd 0.0.0.0
+5: ip6tnl0@NONE: <NOARP> mtu 1452 qdisc noop state DOWN
+    link/tunnel6 XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:00:00:00:00 brd XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:00:00:00:00
+6: bcmsw: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noop state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+7: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+    inet 192.168.5.118/24 brd 192.168.5.255 scope global eth0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::2b8:c2ff:fed2:f3cf/64 scope link
+       valid_lft forever preferred_lft forever
+8: wl0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+    inet6 fe80::2b8:c2ff:fe50:8686/64 scope link
+       valid_lft forever preferred_lft forever
+9: wl1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast master br-guest state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+    inet6 fe80::2b8:c2ff:fe50:8685/64 scope link
+       valid_lft forever preferred_lft forever
+10: wl0.1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast master br-guest state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+    inet6 fe80::b8:c2ff:fe50:8687/64 scope link
+       valid_lft forever preferred_lft forever
+11: wl0.2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN qlen 1000
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+    inet6 fe80::b8:c2ff:fe50:8688/64 scope link
+       valid_lft forever preferred_lft forever
+12: br-guest: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP
+    link/ether XX:XX:XX:XX:XX:XX brd XX:XX:XX:XX:XX:XX
+    inet 192.168.50.1/24 scope global br-guest
+       valid_lft forever preferred_lft forever
+    inet6 fe80::b8:c2ff:fe50:8687/64 scope link
+       valid_lft forever preferred_lft forever
+[exit_code=0]
+
+### COMMAND: ip route show table all
+default via 192.168.5.1 dev eth0  src 192.168.5.118  metric 10
+192.168.5.0/24 dev eth0 scope link  metric 10
+192.168.50.0/24 dev br-guest scope link  src 192.168.50.1
+broadcast 127.0.0.0 dev lo table local scope link  src 127.0.0.1
+local 127.0.0.0/8 dev lo table local scope host  src 127.0.0.1
+local 127.0.0.1 dev lo table local scope host  src 127.0.0.1
+broadcast 127.255.255.255 dev lo table local scope link  src 127.0.0.1
+broadcast 192.168.5.0 dev eth0 table local scope link  src 192.168.5.118
+local 192.168.5.118 dev eth0 table local scope host  src 192.168.5.118
+broadcast 192.168.5.255 dev eth0 table local scope link  src 192.168.5.118
+broadcast 192.168.50.0 dev br-guest table local scope link  src 192.168.50.1
+local 192.168.50.1 dev br-guest table local scope host  src 192.168.50.1
+broadcast 192.168.50.255 dev br-guest table local scope link  src 192.168.50.1
+fe80::/64 dev wl0  metric 256
+fe80::/64 dev wl0.1  metric 256
+fe80::/64 dev wl1  metric 256
+fe80::/64 dev wl0.2  metric 256
+fe80::/64 dev br-guest  metric 256
+fe80::/64 dev eth0  metric 256
+unreachable default dev lo  metric -1  error -101
+local ::1 dev lo table local  metric 0
+local fe80:: dev lo table local  metric 0
+local fe80:: dev lo table local  metric 0
+local fe80:: dev lo table local  metric 0
+local fe80:: dev lo table local  metric 0
+local fe80:: dev lo table local  metric 0
+local fe80:: dev lo table local  metric 0
+local fe80::b8:c2ff:fe50:8687 dev lo table local  metric 0
+local fe80::b8:c2ff:fe50:8687 dev lo table local  metric 0
+local fe80::b8:c2ff:fe50:8688 dev lo table local  metric 0
+local fe80::2b8:c2ff:fe50:8685 dev lo table local  metric 0
+local fe80::2b8:c2ff:fe50:8686 dev lo table local  metric 0
+local fe80::2b8:c2ff:fed2:f3cf dev lo table local  metric 0
+ff02::fb dev eth0 table local  metric 0
+ff02::1:2 dev eth0 table local  metric 0
+ff02::1:3 dev eth0 table local  metric 0
+ff00::/8 dev wl0 table local  metric 256
+ff00::/8 dev wl0.1 table local  metric 256
+ff00::/8 dev wl1 table local  metric 256
+ff00::/8 dev wl0.2 table local  metric 256
+ff00::/8 dev br-guest table local  metric 256
+ff00::/8 dev eth0 table local  metric 256
+unreachable default dev lo  metric -1  error -101
+[exit_code=0]
+
+### COMMAND: ip rule show
+0:      from all lookup local
+32766:  from all lookup main
+32767:  from all lookup default
+[exit_code=0]
+
+### COMMAND: ip neigh show
+192.168.50.135 dev br-guest lladdr XX:XX:XX:XX:XX:XX used 191/190/186 probes 1 STALE
+192.168.5.167 dev eth0 lladdr XX:XX:XX:XX:XX:XX ref 1 used 2/2/1 probes 4 REACHABLE
+192.168.5.1 dev eth0 lladdr XX:XX:XX:XX:XX:XX used 188/555/4 probes 1 STALE
+192.168.50.156 dev br-guest lladdr XX:XX:XX:XX:XX:XX used 560/556/553 probes 1 STALE
+fe80::805:89ff:fe55:f901 dev eth0 lladdr XX:XX:XX:XX:XX:XX used 719/725/539 probes 0 STALE
+fe80::4026:3dff:fe66:e035 dev eth0 lladdr XX:XX:XX:XX:XX:XX used 705/711/84 probes 0 STALE
+fe80::6881:7bff:fe94:14e4 dev br-guest lladdr XX:XX:XX:XX:XX:XX used 563/569/556 probes 0 STALE
+fe80::8ec:70ff:fe09:af1f dev br-guest lladdr XX:XX:XX:XX:XX:XX used 364/370/188 probes 0 STALE
+[exit_code=0]
+
+### COMMAND: route -n
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         192.168.5.1     0.0.0.0         UG    10     0        0 eth0
+192.168.5.0     0.0.0.0         255.255.255.0   U     10     0        0 eth0
+192.168.50.0    0.0.0.0         255.255.255.0   U     0      0        0 br-guest
+[exit_code=0]
+
+### COMMAND: arp -n
+[NOT INSTALLED: arp]
+
+### COMMAND: brctl show
+bridge name     bridge id               STP enabled     interfaces
+br-guest                8000.02b8c2508687       no              wl1
+                                                        wl0.1
+[exit_code=0]
+
+### COMMAND: bridge link
+[NOT INSTALLED: bridge]
+
+### FILE: network device counters (/proc/net/dev)
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+ bcmsw: 1745783   13197    0    0    0     0          0         0     8553      94    0    0    0     0       0          0
+ wl0.2:       0       0    0    0    0     0          0         0        0       0    0    7    0     0       0          0
+  sit0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+br-guest:  139109     815    0    0    0     0          0         0    23754     125    0    0    0     0       0          0
+    lo:     152       2    0    0    0     0          0         0      152       2    0    0    0     0       0          0
+ wl0.1:       0       0    0    1    0     0          0         0    59706     240    0    2    0     0       0          0
+   wl1:  150399     809    0    0    0 56371          0         0    92146     413    0    0    0     0       0          0
+   wl0:       0       0    0    4    0     0          0         0        0       0    0    7    0     0       0          0
+  eth0: 1745783   13197    0    0    0     0          0     10111     8553      94    0    0    0     0       0          0
+ip6tnl0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb0:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+  ifb1:       0       0    0    0    0     0          0         0        0       0    0    0    0     0       0          0
+
+### FILE: IPv4 route table (/proc/net/route)
+Iface   Destination     Gateway         Flags   RefCnt  Use     Metric  Mask   MTU      Window  IRTT
+eth0    00000000        0105A8C0        0003    0       0       10      000000000       0       0                                                               
+eth0    0005A8C0        00000000        0001    0       0       10      00FFFFFF0       0       0                                                               
+br-guest        0032A8C0        00000000        0001    0       0       0      00FFFFFF 0       0       0                                                       
+
+### FILE: ARP table (/proc/net/arp)
+IP address       HW type     Flags       HW address            Mask     Device
+192.168.50.135   0x1         0x2         XX:XX:XX:XX:XX:XX     *        br-guest
+192.168.5.167    0x1         0x2         XX:XX:XX:XX:XX:XX     *        eth0
+192.168.5.1      0x1         0x2         XX:XX:XX:XX:XX:XX     *        eth0
+192.168.50.156   0x1         0x2         XX:XX:XX:XX:XX:XX     *        br-guest
+
+### COMMAND: network interface sysfs details
+--- /sys/class/net/bcmsw
+ifindex=6
+address=XX:XX:XX:XX:XX:XX
+operstate=unknown
+carrier=1
+mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/br-guest
+ifindex=12
+address=XX:XX:XX:XX:XX:XX
+operstate=up
+carrier=1
+mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/eth0
+ifindex=7
+address=XX:XX:XX:XX:XX:XX
+operstate=up
+carrier=1
+mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/ifb0
+ifindex=2
+address=XX:XX:XX:XX:XX:XX
+operstate=down
+carrier=mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/ifb1
+ifindex=3
+address=XX:XX:XX:XX:XX:XX
+operstate=down
+carrier=mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/ip6tnl0
+ifindex=5
+address=XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:XX:00:00:00:00
+operstate=down
+carrier=mtu=1452
+speed=duplex=type=769
+--- /sys/class/net/lo
+ifindex=1
+address=XX:XX:XX:XX:XX:XX
+operstate=unknown
+carrier=1
+mtu=65536
+speed=duplex=type=772
+--- /sys/class/net/sit0
+ifindex=4
+address=00:00:00:00
+operstate=down
+carrier=mtu=1480
+speed=duplex=type=776
+--- /sys/class/net/wl0
+ifindex=8
+address=XX:XX:XX:XX:XX:XX
+operstate=unknown
+carrier=1
+mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/wl0.1
+ifindex=10
+address=XX:XX:XX:XX:XX:XX
+operstate=unknown
+carrier=1
+mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/wl0.2
+ifindex=11
+address=XX:XX:XX:XX:XX:XX
+operstate=unknown
+carrier=1
+mtu=1500
+speed=duplex=type=1
+--- /sys/class/net/wl1
+ifindex=9
+address=XX:XX:XX:XX:XX:XX
+operstate=unknown
+carrier=1
+mtu=1500
+speed=duplex=type=1
+[exit_code=0]
+
+### COMMAND: netstat listeners and connections
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address           Foreign Address         State       PID/Program name
+tcp        0      0 0.0.0.0:80              0.0.0.0:*               LISTEN      1025/uhttpd
+tcp        0      0 192.168.50.1:53         0.0.0.0:*               LISTEN      1201/dnsmasq
+tcp        0      0 0.0.0.0:22              0.0.0.0:*               LISTEN      794/dropbear
+tcp        0      0 0.0.0.0:443             0.0.0.0:*               LISTEN      1025/uhttpd
+tcp        0      0 :::80                   :::*                    LISTEN      1025/uhttpd
+tcp        0      0 fe80::b8:c2ff:fe50:8687:53 :::*                    LISTEN      1201/dnsmasq
+tcp        0      0 :::22                   :::*                    LISTEN      794/dropbear
+tcp        0      0 :::443                  :::*                    LISTEN      1025/uhttpd
+udp        0      0 192.168.50.1:53         0.0.0.0:*                           1201/dnsmasq
+udp        0      0 0.0.0.0:67              0.0.0.0:*                           1201/dnsmasq
+udp        0      0 fe80::b8:c2ff:fe50:8687:53 :::*                                1201/dnsmasq
+[exit_code=0]
+
+### COMMAND: socket summary
+[NOT INSTALLED: ss]
+
+================================================================
+### 07 - NETWORK / DHCP / DNS / FIREWALL CONFIG (SANITIZED)
+================================================================
+
+### COMMAND: UCI network config (credential fields redacted)
+network.lan=interface
+network.lan.device='eth0'
+network.lan.proto='dhcp'
+network.lan.metric='10'
+[exit_code=0]
+
+### COMMAND: UCI wireless config (credential fields redacted)
+[exit_code=1]
+
+### COMMAND: UCI DHCP config
+dhcp.@dnsmasq[0]=dnsmasq
+dhcp.@dnsmasq[0].domainneeded='1'
+dhcp.@dnsmasq[0].boguspriv='1'
+dhcp.@dnsmasq[0].filterwin2k='0'
+dhcp.@dnsmasq[0].localise_queries='1'
+dhcp.@dnsmasq[0].rebind_protection='1'
+dhcp.@dnsmasq[0].rebind_localhost='1'
+dhcp.@dnsmasq[0].local='/lan/'
+dhcp.@dnsmasq[0].domain='lan'
+dhcp.@dnsmasq[0].expandhosts='1'
+dhcp.@dnsmasq[0].nonegcache='0'
+dhcp.@dnsmasq[0].cachesize='1000'
+dhcp.@dnsmasq[0].authoritative='1'
+dhcp.@dnsmasq[0].readethers='1'
+dhcp.@dnsmasq[0].leasefile='/tmp/dhcp.leases'
+dhcp.@dnsmasq[0].resolvfile='/tmp/resolv.conf.d/resolv.conf.auto'
+dhcp.@dnsmasq[0].nonwildcard='1'
+dhcp.@dnsmasq[0].localservice='1'
+dhcp.@dnsmasq[0].ednspacket_max='1232'
+dhcp.@dnsmasq[0].filter_aaaa='0'
+dhcp.@dnsmasq[0].filter_a='0'
+dhcp.lan=dhcp
+dhcp.lan.interface='lan'
+dhcp.lan.start='100'
+dhcp.lan.limit='150'
+dhcp.lan.leasetime='12h'
+dhcp.lan.ignore='1'
+dhcp.wan=dhcp
+dhcp.wan.interface='wan'
+dhcp.wan.ignore='1'
+[exit_code=0]
+
+### COMMAND: UCI firewall config
+firewall.@defaults[0]=defaults
+firewall.@defaults[0].syn_flood='1'
+firewall.@defaults[0].input='REJECT'
+firewall.@defaults[0].output='ACCEPT'
+firewall.@defaults[0].forward='REJECT'
+firewall.@zone[0]=zone
+firewall.@zone[0].name='lan'
+firewall.@zone[0].network='lan'
+firewall.@zone[0].input='ACCEPT'
+firewall.@zone[0].output='ACCEPT'
+firewall.@zone[0].forward='ACCEPT'
+firewall.@zone[1]=zone
+firewall.@zone[1].name='wan'
+firewall.@zone[1].network='wan' 'wan6'
+firewall.@zone[1].input='REJECT'
+firewall.@zone[1].output='ACCEPT'
+firewall.@zone[1].forward='DROP'
+firewall.@zone[1].masq='1'
+firewall.@zone[1].mtu_fix='1'
+firewall.@forwarding[0]=forwarding
+firewall.@forwarding[0].src='lan'
+firewall.@forwarding[0].dest='wan'
+firewall.@rule[0]=rule
+firewall.@rule[0].name='Allow-DHCP-Renew'
+firewall.@rule[0].src='wan'
+firewall.@rule[0].proto='udp'
+firewall.@rule[0].dest_port='68'
+firewall.@rule[0].target='ACCEPT'
+firewall.@rule[0].family='ipv4'
+firewall.@rule[1]=rule
+firewall.@rule[1].name='Allow-Ping'
+firewall.@rule[1].src='wan'
+firewall.@rule[1].proto='icmp'
+firewall.@rule[1].icmp_type='echo-request'
+firewall.@rule[1].family='ipv4'
+firewall.@rule[1].target='ACCEPT'
+firewall.@rule[2]=rule
+firewall.@rule[2].name='Allow-IGMP'
+firewall.@rule[2].src='wan'
+firewall.@rule[2].proto='igmp'
+firewall.@rule[2].family='ipv4'
+firewall.@rule[2].target='ACCEPT'
+firewall.@rule[3]=rule
+firewall.@rule[3].name='Allow-DHCPv6'
+firewall.@rule[3].src='wan'
+firewall.@rule[3].proto='udp'
+firewall.@rule[3].dest_ip='fe80::/10'
+firewall.@rule[3].dest_port='546'
+firewall.@rule[3].family='ipv6'
+firewall.@rule[3].target='ACCEPT'
+firewall.@rule[4]=rule
+firewall.@rule[4].name='Allow-MLD'
+firewall.@rule[4].src='wan'
+firewall.@rule[4].proto='icmp'
+firewall.@rule[4].src_ip='fe80::/10'
+firewall.@rule[4].icmp_type='130/0' '131/0' '132/0' '143/0'
+firewall.@rule[4].family='ipv6'
+firewall.@rule[4].target='ACCEPT'
+firewall.@rule[5]=rule
+firewall.@rule[5].name='Allow-ICMPv6-Input'
+firewall.@rule[5].src='wan'
+firewall.@rule[5].proto='icmp'
+firewall.@rule[5].icmp_type='echo-request' 'echo-reply' 'destination-unreachable' 'packet-too-big' 'time-exceeded' 'bad-header' 'unknown-header-type' 'router-solicitation' 'neighbour-solicitation' 'router-advertisement' 'neighbour-advertisement'
+firewall.@rule[5].limit='1000/sec'
+firewall.@rule[5].family='ipv6'
+firewall.@rule[5].target='ACCEPT'
+firewall.@rule[6]=rule
+firewall.@rule[6].name='Allow-ICMPv6-Forward'
+firewall.@rule[6].src='wan'
+firewall.@rule[6].dest='*'
+firewall.@rule[6].proto='icmp'
+firewall.@rule[6].icmp_type='echo-request' 'echo-reply' 'destination-unreachable' 'packet-too-big' 'time-exceeded' 'bad-header' 'unknown-header-type'
+firewall.@rule[6].limit='1000/sec'
+firewall.@rule[6].family='ipv6'
+firewall.@rule[6].target='ACCEPT'
+firewall.@rule[7]=rule
+firewall.@rule[7].name='Allow-IPSec-ESP'
+firewall.@rule[7].src='wan'
+firewall.@rule[7].dest='lan'
+firewall.@rule[7].proto='esp'
+firewall.@rule[7].target='ACCEPT'
+firewall.@rule[8]=rule
+firewall.@rule[8].name='Allow-ISAKMP'
+firewall.@rule[8].src='wan'
+firewall.@rule[8].dest='lan'
+firewall.@rule[8].dest_port='500'
+firewall.@rule[8].proto='udp'
+firewall.@rule[8].target='ACCEPT'
+[exit_code=0]
+
+### COMMAND: dnsmasq version
+Dnsmasq version 2.93  Copyright (c) 2000-2026 Simon Kelley
+Compile time options: IPv6 GNU-getopt no-DBus UBus no-i18n no-IDN DHCP no-DHCPv6 no-Lua TFTP no-conntrack no-ipset no-nftset no-auth no-DNSSEC no-ID loop-detect inotify dumpfile
+
+This software comes with ABSOLUTELY NO WARRANTY.
+Dnsmasq is free software, and you are welcome to redistribute it
+under the terms of the GNU General Public License, version 2 or 3.
+[exit_code=0]
+
+### COMMAND: dnsmasq DHCPv4 feature syntax test (does not start daemon)
+dnsmasq: syntax check OK.
+[exit_code=0]
+
+### COMMAND: odhcpd help/features
+== odhcpd Usage ==
+Features: ra ndp dhcpv6 no-dhcpv4 ubus
+
+        -c <dir>        Read UCI configuration files from <dir>
+        -l <int>        Specify log level 0..7 (default 4)
+        -f              Log to stderr instead of syslog
+        -u              Disable ubus support
+        -h              Print this help text and exit
+[exit_code=0]
+
+### COMMAND: dnsmasq processes
+ 1201 nobody    1148 S    /usr/sbin/dnsmasq --conf-file=/dev/null --no-hosts --interface=br-guest --bind-interfaces --except-interf
+[exit_code=0]
+
+### SHELL: DHCP lease summary (MAC and client names omitted)
+expiry=48991 MAC=<REDACTED> IP=192.168.50.135 hostname=<REDACTED>
+expiry=45313 MAC=<REDACTED> IP=192.168.50.156 hostname=<REDACTED>
+[exit_code=0]
+
+### COMMAND: guest bridge DHCP auto log
+dnsmasq: syntax check OK.
+00:00:31 DHCPV4_DNSMASQ_STARTED on br-guest; leases /tmp/ero1-wifi/dhcp.leases
+[exit_code=0]
+
+### COMMAND: guest dnsmasq log (MAC addresses redacted)
+Jan  1 00:00:31 dnsmasq[1201]: started, version 2.93 cachesize 150
+Jan  1 00:00:31 dnsmasq[1201]: compile time options: IPv6 GNU-getopt no-DBus UBus no-i18n no-IDN DHCP no-DHCPv6 no-Lua TFTP no-conntrack no-ipset no-nftset no-auth no-DNSSEC no-ID loop-detect inotify dumpfile
+Jan  1 00:00:31 dnsmasq-dhcp[1201]: DHCP, IP range 192.168.50.100 -- 192.168.50.199, lease time 12h
+Jan  1 00:00:31 dnsmasq-dhcp[1201]: DHCP, sockets bound exclusively to interface br-guest
+Jan  1 00:00:31 dnsmasq[1201]: reading /tmp/resolv.conf.d/resolv.conf.auto
+Jan  1 00:00:31 dnsmasq[1201]: using nameserver 192.168.5.1#53
+Jan  1 00:00:31 dnsmasq[1201]: cleared cache
+Jan  1 00:34:01 dnsmasq-dhcp[1201]: 935371615 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 00:34:01 dnsmasq-dhcp[1201]: 935371615 vendor class: android-dhcp-17
+Jan  1 00:34:01 dnsmasq-dhcp[1201]: 935371615 client provides name: <REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPDISCOVER(br-guest) XX:XX:XX:XX:XX:XX
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 tags: br-guest
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPOFFER(br-guest) 192.168.50.156 <CLIENT_DETAILS_REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 108:ipv6-only
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 next server: 192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  1 option: 53 message-type  2
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 51 lease-time  12h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 58 T1  6h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 59 T2  10h30m
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 vendor class: android-dhcp-17
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 client provides name: <REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPDISCOVER(br-guest) XX:XX:XX:XX:XX:XX
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 tags: br-guest
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPOFFER(br-guest) 192.168.50.156 <CLIENT_DETAILS_REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 108:ipv6-only
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 next server: 192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  1 option: 53 message-type  2
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 51 lease-time  12h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 58 T1  6h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 59 T2  10h30m
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 vendor class: android-dhcp-17
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 client provides name: <REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPDISCOVER(br-guest) XX:XX:XX:XX:XX:XX
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 tags: br-guest
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPOFFER(br-guest) 192.168.50.156 <CLIENT_DETAILS_REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 108:ipv6-only
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 next server: 192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  1 option: 53 message-type  2
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 51 lease-time  12h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 58 T1  6h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 59 T2  10h30m
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 vendor class: android-dhcp-17
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 client provides name: <REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPREQUEST(br-guest) 192.168.50.156 <CLIENT_DETAILS_REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 tags: br-guest
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 DHCPACK(br-guest) 192.168.50.156 <CLIENT_DETAILS_REDACTED>
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 requested options: 108:ipv6-only
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 next server: 192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  1 option: 53 message-type  5
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 51 lease-time  12h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 58 T1  6h
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 59 T2  10h30m
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 00:34:05 dnsmasq-dhcp[1201]: 935371615 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 vendor class: android-dhcp-17
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 client provides name: <REDACTED>
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 DHCPREQUEST(br-guest) 192.168.50.156 <CLIENT_DETAILS_REDACTED>
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 tags: br-guest
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 DHCPACK(br-guest) 192.168.50.156 <CLIENT_DETAILS_REDACTED>
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 requested options: 108:ipv6-only
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 next server: 192.168.50.1
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  1 option: 53 message-type  5
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option: 51 lease-time  12h
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option: 58 T1  6h
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option: 59 T2  10h30m
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 00:35:13 dnsmasq-dhcp[1201]: 2593014072 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 01:07:20 dnsmasq-dhcp[1201]: 994902061 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 01:07:20 dnsmasq-dhcp[1201]: 994902061 vendor class: android-dhcp-12
+Jan  1 01:07:20 dnsmasq-dhcp[1201]: 994902061 client provides name: <REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPDISCOVER(br-guest) XX:XX:XX:XX:XX:XX
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 tags: br-guest
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPOFFER(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 108:ipv6-only
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 next server: 192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  1 option: 53 message-type  2
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 51 lease-time  12h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 58 T1  6h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 59 T2  10h30m
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 vendor class: android-dhcp-12
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 client provides name: <REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPDISCOVER(br-guest) XX:XX:XX:XX:XX:XX
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 tags: br-guest
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPOFFER(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 108:ipv6-only
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 next server: 192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  1 option: 53 message-type  2
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 51 lease-time  12h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 58 T1  6h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 59 T2  10h30m
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 vendor class: android-dhcp-12
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 client provides name: <REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPDISCOVER(br-guest) XX:XX:XX:XX:XX:XX
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 tags: br-guest
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPOFFER(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 108:ipv6-only
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 next server: 192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  1 option: 53 message-type  2
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 51 lease-time  12h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 58 T1  6h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 59 T2  10h30m
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 vendor class: android-dhcp-12
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 client provides name: <REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPREQUEST(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 tags: br-guest
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 DHCPACK(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 requested options: 108:ipv6-only
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 next server: 192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  1 option: 53 message-type  5
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 51 lease-time  12h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 58 T1  6h
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 59 T2  10h30m
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 01:07:23 dnsmasq-dhcp[1201]: 994902061 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 vendor class: android-dhcp-12
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 client provides name: <REDACTED>
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 DHCPREQUEST(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 tags: br-guest
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 DHCPACK(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 requested options: 108:ipv6-only
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 next server: 192.168.50.1
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  1 option: 53 message-type  5
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option: 51 lease-time  12h
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option: 58 T1  6h
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option: 59 T2  10h30m
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 01:08:47 dnsmasq-dhcp[1201]: 866868308 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 vendor class: android-dhcp-12
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 client provides name: <REDACTED>
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 DHCPREQUEST(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 tags: br-guest
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 DHCPACK(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 requested options: 108:ipv6-only
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 next server: 192.168.50.1
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  1 option: 53 message-type  5
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option: 51 lease-time  12h
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option: 58 T1  6h
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option: 59 T2  10h30m
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 01:36:06 dnsmasq-dhcp[1201]: 1122133287 sent size:  4 option:  3 router  192.168.50.1
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 available DHCP range: 192.168.50.100 -- 192.168.50.199
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 vendor class: android-dhcp-12
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 client provides name: <REDACTED>
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 DHCPREQUEST(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 tags: br-guest
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 DHCPACK(br-guest) 192.168.50.135 <CLIENT_DETAILS_REDACTED>
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 requested options: 1:netmask, 3:router, 6:dns-server, 15:domain-name,
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 requested options: 26:mtu, 28:broadcast, 51:lease-time, 58:T1,
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 requested options: 59:T2, 43:vendor-encap, 114:captive-portal,
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 requested options: 108:ipv6-only
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 next server: 192.168.50.1
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  1 option: 53 message-type  5
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option: 54 server-identifier  192.168.50.1
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option: 51 lease-time  12h
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option: 58 T1  6h
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option: 59 T2  10h30m
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option:  1 netmask  255.255.255.0
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option: 28 broadcast  192.168.50.255
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option:  6 dns-server  192.168.50.1
+Jan  1 01:36:31 dnsmasq-dhcp[1201]: 1363829878 sent size:  4 option:  3 router  192.168.50.1
+[exit_code=0]
+
+### COMMAND: Wi-Fi automatic startup log
+00:00:19 START: automatic radio configuration begins; wired management is not modified
+00:00:19 RADIOS_PRESENT wl0=5GHz-DHD wl1=2.4GHz-WL
+00:00:20 APSTA_READBACK=1
+00:00:20 CREATE_VIF wl0.1 AP
+ifname: wl0.1 bsscfgidx: 1 mac_addr XX:XX:XX:XX:XX:XX
+00:00:20 CREATE_VIF wl0.2 STA
+ifname: wl0.2 bsscfgidx: 2 mac_addr XX:XX:XX:XX:XX:XX
+Chanspec set to 0xe02a
+Setting SSID: "BeMesh-ERO1-5G"
+Setting SSID: "BeMesh-ERO1-24G"
+00:00:22 STA_READY wl0.2: scan/connect is user-controlled in LuCI; no credentials are stored
+00:00:23 GUEST_LAN=192.168.50.1/24 DHCP_POOL=192.168.50.100-199 (DHCP installer runs separately)
+00:00:23 IP_FORWARD=0 (guest isolation; NAT not yet available)
+00:00:23 COMPLETE: automatic AP configuration attempted; check this log and LuCI status for per-interface results
+[exit_code=0]
+
+### COMMAND: guest DHCP helper source
+#!/bin/sh
+# ERO1 FIX3 guest DHCP/DNS bootstrap. All package state and leases are RAM-only.
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+LOG=/tmp/ERO1-FIX3-DHCP-AUTO.log
+RUNDIR=/tmp/ero1-wifi
+mkdir -p "$RUNDIR" /var/run
+umask 077
+say() { echo "$(date '+%H:%M:%S' 2>/dev/null) $*" >> "$LOG"; }
+DNS=/usr/sbin/dnsmasq
+
+if ! ip link show br-guest >/dev/null 2>&1 || ! ip addr show dev br-guest 2>/dev/null | grep -q '192\.168\.50\.1/24'; then
+  say 'BLOCKED: br-guest is not ready at 192.168.50.1/24'
+  exit 1
+fi
+
+# The base FIX2 dnsmasq build has no DHCP. dnsmasq-full explicitly includes DHCPv4.
+# Install only ARMv7 userland; never install target kernel modules or run apk upgrade.
+if ! "$DNS" --test --conf-file=/dev/null --dhcp-range=192.168.50.100,192.168.50.199,255.255.255.0,12h >/dev/null 2>&1; then
+  say 'BASE_DNSMASQ_HAS_NO_DHCP; trying official arm_cortex-a9 dnsmasq-full (DHCPv4) package in RAM'
+  if [ -x /usr/bin/apk ]; then
+    ATTEMPT=1
+    while [ "$ATTEMPT" -le 3 ]; do
+      say "APK_INSTALL_DNSMASQ_FULL attempt=$ATTEMPT version=2.93-r23"
+      /usr/bin/apk add --repository https://downloads.openwrt.org/snapshots/packages/arm_cortex-a9/base dnsmasq-full=2.93-r23 >>"$LOG" 2>&1 && break
+      ATTEMPT=$((ATTEMPT+1))
+      [ "$ATTEMPT" -le 3 ] && sleep 5
+    done
+  else
+    say 'BLOCKED: apk package manager is absent'
+  fi
+fi
+
+if ! "$DNS" --test --conf-file=/dev/null --dhcp-range=192.168.50.100,192.168.50.199,255.255.255.0,12h >>"$LOG" 2>&1; then
+  say 'DHCPV4_UNAVAILABLE: dnsmasq-full was not installed or failed its DHCPv4 feature test; APs remain up but clients will not receive IPv4 leases'
+  exit 2
+fi
+
+# Run a separate instance bound only to br-guest; do not stop or replace a LAN dnsmasq.
+PIDFILE=/var/run/ero1-guest-dnsmasq.pid
+if [ -s "$PIDFILE" ] && kill -0 "$(cat "$PIDFILE" 2>/dev/null)" 2>/dev/null; then
+  say 'GUEST_DNSMASQ_ALREADY_RUNNING'
+  exit 0
+fi
+rm -f "$PIDFILE"
+"$DNS" --conf-file=/dev/null \
+  --no-hosts \
+  --interface=br-guest --bind-interfaces --except-interface=lo \
+  --port=53 \
+  --resolv-file=/tmp/resolv.conf.d/resolv.conf.auto \
+  --dhcp-range=192.168.50.100,192.168.50.199,255.255.255.0,12h \
+  --dhcp-option=option:router,192.168.50.1 \
+  --dhcp-option=option:dns-server,192.168.50.1 \
+  --dhcp-authoritative \
+  --dhcp-leasefile="$RUNDIR/dhcp.leases" \
+  --pid-file=/var/run/ero1-guest-dnsmasq.pid \
+  --log-dhcp \
+  --log-facility=/tmp/ERO1-FIX3-GUEST-DNSMASQ.log >>"$LOG" 2>&1
+RC=$?
+GUEST_PID=$(cat "$PIDFILE" 2>/dev/null)
+if [ "$RC" -eq 0 ] && [ -n "$GUEST_PID" ] && kill -0 "$GUEST_PID" 2>/dev/null; then
+  say 'DHCPV4_DNSMASQ_STARTED on br-guest; leases /tmp/ero1-wifi/dhcp.leases'
+else
+  say "DHCPV4_DNSMASQ_START_FAILED rc=$RC"
+fi
+exit "$RC"
+[exit_code=0]
+
+================================================================
+### 08 - BROADCOM RADIO / WIRELESS READ-ONLY STATUS
+================================================================
+
+### COMMAND: wlctl wrapper path and permissions
+-rwxr-xr-x    1 root     root           740 Dec 21  2026 /sbin/wlctl
+[exit_code=0]
+
+### COMMAND: wlctl wrapper allowlist (not OEM binary)
+#!/bin/sh
+set -eu
+case "$*" in
+  '-i wl0 status'|'-i wl0 revinfo'|'-i wl0 isup'|'-i wl0 radio'|'-i wl0 bss'|'-i wl0 channel'|'-i wl0 chanspec'|'-i wl0 ssid'|'-i wl0 txpwr1'|'-i wl0 assoclist'|\
+  '-i wl1 status'|'-i wl1 revinfo'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 txpwr1'|'-i wl1 assoclist'|'-i wl1 ap') ;;
+  *) echo 'ERO1_WLCTL_BLOCKED: only read-only radio queries are allowed' >&2; exit 64 ;;
+esac
+LOADER=/factory/lib/ld-linux.so.3
+OEM=/factory/bin/wlctl
+GUARD=/factory/lib/libnvram-commit-guard.so
+[ -x "$LOADER" ] && [ -x "$OEM" ] && [ -s "$GUARD" ] || exit 127
+export LD_PRELOAD="$GUARD${LD_PRELOAD:+:$LD_PRELOAD}"
+exec "$LOADER" --library-path /factory/lib "$OEM" "$@"
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 revinfo (protected read-only wrapper)
+vendorid 0x14e4
+deviceid 0x43c5
+radiorev 0x2103eb
+chipnum 0xaa90
+chiprev 0x4
+chippackage 0x0
+corerev 0x41
+boardid 0x77d
+boardvendor 0x14e4
+boardrev P154
+driverrev 0xa0a8329
+ucoderev 0x468460c
+bus 0x0
+phytype 0xb
+phyrev 0x21
+anarev 0x0
+nvramrev 0
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 status (protected read-only wrapper)
+Not associated. Last associated with SSID: ""
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 isup (protected read-only wrapper)
+1
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 radio (protected read-only wrapper)
+0x0000
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 bss (protected read-only wrapper)
+down
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 channel (protected read-only wrapper)
+No scan in progress.
+current mac channel     36
+target channel  36
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 chanspec (protected read-only wrapper)
+36 (0xd024)
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 ssid (protected read-only wrapper)
+Current SSID: ""
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 txpwr1 (protected read-only wrapper)
+TxPower is 127 qdbm, 31.75 dbm, 1496 mW  Override is Off
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 assoclist (protected read-only wrapper)
+[exit_code=0]
+
+### COMMAND: wlctl -i wl0 ap (protected read-only wrapper)
+ERO1_WLCTL_BLOCKED: only read-only radio queries are allowed
+[exit_code=64]
+
+### COMMAND: wlctl -i wl1 revinfo (protected read-only wrapper)
+vendorid 0x14e4
+deviceid 0x43c7
+radiorev 0x1703eb
+chipnum 0xd145
+chiprev 0x3
+chippackage 0x1
+corerev 0x38
+boardid 0x7e9
+boardvendor 0x14e4
+boardrev P206
+driverrev 0x90ab25a
+ucoderev 0x422007f
+bus 0x0
+phytype 0xb
+phyrev 0x18
+anarev 0x0
+nvramrev 0
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 status (protected read-only wrapper)
+SSID: "BeMesh-ERO1-24G"
+Mode: Managed   RSSI: 0 dBm     SNR: 0 dB       noise: -92 dBm  Channel: 1
+BSSID: XX:XX:XX:XX:XX:XX        Capability: ESS ShortSlot
+Supported Rates: [ 1(b) 2(b) 5.5(b) 6 9 11(b) 12 18 24 36 48 54 ]
+HT Capable:
+        Chanspec: 2.4GHz channel 1 20MHz (0x1001)
+        Primary channel: 1
+        HT Capabilities: 40Mhz SGI20 SGI40
+        Supported HT MCS : 0-15 87-88 99-100
+
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 isup (protected read-only wrapper)
+1
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 radio (protected read-only wrapper)
+0x0000
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 bss (protected read-only wrapper)
+up
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 channel (protected read-only wrapper)
+No scan in progress.
+current mac channel     1
+target channel  1
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 chanspec (protected read-only wrapper)
+1 (0x1001)
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 ssid (protected read-only wrapper)
+Current SSID: "BeMesh-ERO1-24G"
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 txpwr1 (protected read-only wrapper)
+TxPower is 127 qdbm, 31.75 dbm, 1496 mW  Override is Off
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 assoclist (protected read-only wrapper)
+[exit_code=0]
+
+### COMMAND: wlctl -i wl1 ap (protected read-only wrapper)
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 revinfo
+vendorid 0x14e4
+deviceid 0x43c5
+radiorev 0x2103eb
+chipnum 0xaa90
+chiprev 0x4
+chippackage 0x0
+corerev 0x41
+boardid 0x77d
+boardvendor 0x14e4
+boardrev P154
+driverrev 0xa0a8329
+ucoderev 0x468460c
+bus 0x0
+phytype 0xb
+phyrev 0x21
+anarev 0x0
+nvramrev 0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 status
+SSID: "BeMesh-ERO1-5G"
+Mode: Managed   RSSI: 0 dBm     SNR: 0 dB       noise: -87 dBm  Channel: 36
+BSSID: XX:XX:XX:XX:XX:XX        Capability: ESS ShortPre
+Supported Rates: [ 6(b) 9 12(b) 18 24(b) 36 48 54 ]
+VHT Capable:
+        Chanspec: 5GHz channel 42 80MHz (0xe02a)
+        Primary channel: 36
+        HT Capabilities: 40Mhz SGI20 SGI40
+        Supported HT MCS : 0-31
+        Supported VHT MCS:
+                NSS1 Tx: 0-11        Rx: 0-11
+                NSS2 Tx: 0-11        Rx: 0-11
+                NSS3 Tx: 0-11        Rx: 0-11
+                NSS4 Tx: 0-11        Rx: 0-11
+
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 isup
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 radio
+0x0000
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 bss
+up
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 ssid
+Current SSID: "BeMesh-ERO1-5G"
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 assoclist
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 ap
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 auth
+0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 wsec
+0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 wpa_auth
+0x0 Disabled
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 closed
+0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 infra
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 maxassoc
+64 (0x40)
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 country
+US (US/0) UNITED STATES
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 chanspec
+36/80 (0xe02a)
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 txpwr1
+TxPower is 127 qdbm, 31.75 dbm, 1496 mW  Override is Off
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 txchain
+15 (0xf)
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 rxchain
+15 (0xf)
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 txcore
+txcore enabled bitmap (Nsts {4..1}) 0x0f 0x0f 0x0f 0x0f
+txcore mask OFDM 0x0f  CCK 0x0f
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 apsta
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 txpwr_target_max
+Maximum Tx Power Target (chanspec:0xe02a):      17.00  17.00  17.00  17.00
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 txpwr_adj_est
+Last adjusted est. power (chanspec:0xe02a):     17.25  16.75  17.25  17.25
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 rateset
+[ 6(b) 9 12(b) 18 24(b) 36 48 54 ]
+MCS SET : [ 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 ]
+VHT SET : 0x1 1x1 2x1 3x1 4x1 5x1 6x1 7x1 8x1 9x1 10x1 11x1
+        : 0x2 1x2 2x2 3x2 4x2 5x2 6x2 7x2 8x2 9x2 10x2 11x2
+        : 0x3 1x3 2x3 3x3 4x3 5x3 6x3 7x3 8x3 9x3 10x3 11x3
+        : 0x4 1x4 2x4 3x4 4x4 5x4 6x4 7x4 8x4 9x4 10x4 11x4
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 vhtmode
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 nrate
+vht mcs 11 Nss 4 Tx Exp 0 bw80 sgi auto
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 mimo_bw_cap
+0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 ampdu
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 wme
+-1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 phytype
+11
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 chanspecs
+36 (0xd024)
+40 (0xd028)
+44 (0xd02c)
+48 (0xd030)
+52 (0xd034)
+56 (0xd038)
+60 (0xd03c)
+64 (0xd040)
+100 (0xd064)
+104 (0xd068)
+108 (0xd06c)
+112 (0xd070)
+116 (0xd074)
+120 (0xd078)
+124 (0xd07c)
+128 (0xd080)
+132 (0xd084)
+136 (0xd088)
+140 (0xd08c)
+144 (0xd090)
+149 (0xd095)
+153 (0xd099)
+157 (0xd09d)
+161 (0xd0a1)
+165 (0xd0a5)
+40u (0xd926)
+48u (0xd92e)
+56u (0xd936)
+64u (0xd93e)
+104u (0xd966)
+112u (0xd96e)
+120u (0xd976)
+128u (0xd97e)
+136u (0xd986)
+144u (0xd98e)
+153u (0xd997)
+161u (0xd99f)
+36l (0xd826)
+44l (0xd82e)
+52l (0xd836)
+60l (0xd83e)
+100l (0xd866)
+108l (0xd86e)
+116l (0xd876)
+124l (0xd87e)
+132l (0xd886)
+140l (0xd88e)
+149l (0xd897)
+157l (0xd89f)
+36/80 (0xe02a)
+52/80 (0xe03a)
+100/80 (0xe06a)
+116/80 (0xe07a)
+132/80 (0xe08a)
+149/80 (0xe09b)
+40/80 (0xe12a)
+56/80 (0xe13a)
+104/80 (0xe16a)
+120/80 (0xe17a)
+136/80 (0xe18a)
+153/80 (0xe19b)
+44/80 (0xe22a)
+60/80 (0xe23a)
+108/80 (0xe26a)
+124/80 (0xe27a)
+140/80 (0xe28a)
+157/80 (0xe29b)
+48/80 (0xe32a)
+64/80 (0xe33a)
+112/80 (0xe36a)
+128/80 (0xe37a)
+144/80 (0xe38a)
+161/80 (0xe39b)
+
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.1 counters
+counters_version 30
+reinit 0 reinitreason_counts: 0(0) 1(0) 2(0) 3(0) 4(0) 5(0) 6(0) 7(0)
+reset 1 pciereset 0 cfgrestore 0 dma_hang 0 ampdu_wds 0
+txchain_shutdown 0
+txframe 234 txbyte 61458 txretrans 0 txlost 0 txfail 0 txchanrej 0 tbtt 75113
+rxframe 0 rxbyte 0 rxerror 1
+txprshort 0 txdmawar 0 txnobuf 0 txnoassoc 0 txchit 0 txcmiss 234
+txserr 0 txphyerr 0 txphycrs 0 txerror 6
+d11_txfrag 234 d11_txmulti 234 d11_txretry 0 d11_txretrie 0
+d11_txrts 0 d11_txnocts 0 d11_txnoack 0 d11_txfrmsnt 234
+rxcrc 279564 rxnobuf 1 rxnondata 0 rxbadds 0 rxbadcm 0 rxdup 0 rxfragerr 0
+rxrunt 0 rxgiant 0 rxnoscb 0 rxbadproto 0 rxbadsrcmac 0 rxrtry 0
+d11_rxfrag 295960 d11_rxmulti 0 d11_rxundec 0
+rxctl 279624 rxbadda 16336 rxfilter 0 rxuflo: 0 0 0 0 0 0
+
+tkipmicfaill 0 tkipicverr 0 tkipcntrmsr 0
+tkipreplay 0 ccmpfmterr 0 ccmpreplay 0
+ccmpundec 0 fourwayfail 0 wepundec 0
+wepicverr 0 decsuccess 0 rxundec 0
+
+rx1mbps 0 rx2mbps 0 rx5mbps5 0 rx11mbps 0
+rx6mbps 0 rx9mbps 0 rx12mbps 0 rx18mbps 0
+rx24mbps 0 rx36mbps 0 rx48mbps 0 rx54mbps 0
+txmpdu_sgi 0 rxmpdu_sgi 0 txmpdu_stbc 0 rxmpdu_stbc 0 rxmpdu_mu 0
+cso_normal 0 cso_passthrough 0
+chained 0 chainedsz1 0 unchained 295960 maxchainsz 0 currchainsz 0
+
+txallfrm 87964 txbcnfrm 75099 txrtsfrm 0 txctsfrm 1156 txackfrm 0 txback 0 txdnlfrm 0
+txampdu 0 txmpdu 0 txucast 11475 rxrsptmout 8507 txinrtstxop 0 txrtsfail 0
+txper_ucastdt 100.0% txper_rts 0.0%
+txfunfl: 0 0 0 0 0 0 txtplunfl 0 txphyerror 0
+
+rxstrt 3518791 rxbadplcp 151700 rxcrsglitch 356990 rxtoolate 9269 rxnodelim 295112
+rxdrop20s 0 bphy_badplcp 0 bphy_rxcrsglitch 0
+rxbadfcs 279564 rxfrmtoolong 0 rxfrmtooshrt 43156 rxanyerr 5211
+rxf0ovfl 0 rxf1ovfl 0 rxhlovfl 57 pmqovfl 0
+rxctlucast 0 rxrtsucast 0 rxctsucast 0 rxackucast 0 rxback 0
+rxbeaconmbss 0 rxdtucastmbss 0 rxmgucastmbss 0
+rxbeaconobss 279641 rxdtucastobss 0 rxdtocast 1621349 rxmgocast 42903
+rxctlocast 1808335 rxrtsocast 459319 rxctsocast 445210
+rxctlmcast 32366 rxdtmcast 72973 rxmgmcast 288338
+
+rxcgprqfrm 2307 rxcgprsqovfl 0 txcgprsfail 11475 txcgprssuc 0 prs_timeout 0
+pktengrxducast 0 pktengrxdmcast 0 bcntxcancl 0 missbcn_dbg 0
+
+macxsusp 1 m2vmsg 0 v2mmsg 0
+mboxout 0 musnd 0 sfb2v 0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 status
+Not associated. Last associated with SSID: ""
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 isup
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 radio
+0x0000
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 bss
+down
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 ssid
+Current SSID: ""
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 assoclist
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 ap
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 auth
+0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 wsec
+0
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 wpa_auth
+0x0 Disabled
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 infra
+1
+[exit_code=0]
+
+### COMMAND: temporary read-only query wl0.2 chanspec
+36 (0xd024)
+[exit_code=0]
+
+### COMMAND: wl1 Broadcom counters
+counters_version 11
+reinit 0 reinitreason_counts: 0(0) 1(0) 2(0) 3(0) 4(0) 5(0) 6(0) 7(0)
+reset 1 pciereset 0 cfgrestore 0 dma_hang 0 ampdu_wds 413
+
+txframe 413 txbyte 92146 txretrans 56 txfail 0 txchanrej 0 tbtt 75109
+rxframe 809 rxbyte 150399 rxerror 0
+txprshort 0 txdmawar 0 txnobuf 0 txnoassoc 3 txnodup 0 txchit 52 txcmiss 361
+txserr 0 txphyerr 0 txphycrs 0 txerror 3
+d11_txfrag 469 d11_txmulti 305 d11_txretry 7 d11_txretrie 3
+d11_txrts 127 d11_txnocts 15 d11_txnoack 18 d11_txfrmsnt 469
+rxcrc 56440 rxnobuf 0 rxnondata 0 rxbadds 0 rxbadcm 2 rxdup 51992 rxfragerr 0
+rxrunt 0 rxgiant 0 rxnoscb 0 rxbadproto 2 rxbadsrcmac 0 rxrtry 55418
+d11_rxfrag 142150 d11_rxmulti 290 d11_rxundec 0
+rxctl 135987 rxbadda 5 rxfilter 2 rxuflo: 0 0 0 0 0 0
+
+tkipmicfaill 0 tkipicverr 0 tkipcntrmsr 0
+tkipreplay 0 ccmpfmterr 0 ccmpreplay 0
+ccmpundec 0 fourwayfail 0 wepundec 0
+wepicverr 0 decsuccess 0 rxundec 0
+
+rx1mbps 1271 rx2mbps 0 rx5mbps5 0 rx11mbps 0
+rx6mbps 342 rx9mbps 0 rx12mbps 0 rx18mbps 0
+rx24mbps 3786 rx36mbps 0 rx48mbps 0 rx54mbps 0
+txmpdu_sgi 36 rxmpdu_sgi 149 txmpdu_stbc 0 rxmpdu_stbc 0 rxmpdu_mu 0
+cso_normal 0 cso_passthrough 0
+chained 0 chainedsz1 0 unchained 142280 maxchainsz 0 currchainsz 0
+
+txallfrm 102824 txbcnfrm 75098 txrtsfrm 142 txctsfrm 423 txackfrm 5461 txback 536 txdnlfrm 0
+txampdu 126 txmpdu 129 txucast 20859 rxrsptmout 13357 txinrtstxop 127 txrtsfail 0
+txper_ucastdt 65.7% txper_rts 10.6%
+txfunfl: 0 0 0 0 0 0 txtplunfl 0 txphyerror 0
+
+rxstrt 260876 rxbadplcp 206277 rxcrsglitch 5898338 rxtoolate 126 rxnodelim 22
+rxdrop20s 0 bphy_badplcp 3648 bphy_rxcrsglitch 693769
+rxbadfcs 56440 rxfrmtoolong 0 rxfrmtooshrt 1369 rxanyerr 87
+rxf0ovfl 0 rxf1ovfl 0 rxhlovfl 1 pmqovfl 0
+rxctlucast 7675 rxrtsucast 374 rxctsucast 127 rxackucast 7064 rxback 102
+rxbeaconmbss 0 rxdtucastmbss 6166 rxmgucastmbss 51
+rxbeaconobss 62554 rxdtucastobss 0 rxdtocast 174 rxmgocast 73510
+rxctlocast 10310 rxrtsocast 0 rxctsocast 63
+rxctlmcast 3 rxdtmcast 8 rxmgmcast 76720
+
+rxcgprqfrm 9377 rxcgprsqovfl 0 txcgprsfail 13638 txcgprssuc 7004 prs_timeout 0
+pktengrxducast 0 pktengrxdmcast 0 bcntxcancl 0 missbcn_dbg 0
+
+[exit_code=0]
+
+### COMMAND: wl1 maximum transmit power target
+Maximum Tx Power Target (chanspec:0x1001):      19.50  19.50
+[exit_code=0]
+
+### COMMAND: wl1 adjusted transmit power estimate
+Error: est power failed. Make sure interface is up.
+/factory/bin/wlctl: Unsupported
+[exit_code=211]
+
+### COMMAND: wl1 TSSI
+CCK 0 OFDM 0
+[exit_code=0]
+
+================================================================
+### 09 - SERVICE / PROCESS / UBUS INVENTORY
+================================================================
+
+### COMMAND: process list
+  PID USER       VSZ STAT COMMAND
+    1 root      1148 S    /sbin/procd
+    2 root         0 SW   [kthreadd]
+    3 root         0 SW   [ksoftirqd/0]
+    4 root         0 SW   [kworker/0:0]
+    5 root         0 SW<  [kworker/0:0H]
+    6 root         0 SW   [kworker/u2:0]
+    7 root         0 SW   [rcu_preempt]
+    8 root         0 SW   [rcu_sched]
+    9 root         0 SW   [rcu_bh]
+   10 root         0 SW   [migration/0]
+   11 root         0 SW   [watchdog/0]
+   12 root         0 SW<  [khelper]
+   13 root         0 SW   [kdevtmpfs]
+   14 root         0 SW   [kworker/u2:1]
+   91 root         0 SW<  [writeback]
+   93 root         0 SW<  [crypto]
+   94 root         0 SW<  [bioset]
+   97 root         0 SW<  [kblockd]
+  104 root         0 SW   [skb_free_task]
+  105 root         0 SW   [bcmFapDrv]
+  123 root         0 SWN  [kswapd0]
+  124 root         0 SW   [fsnotify_mark]
+  204 root         0 SW   [cfinteractive]
+  215 root         0 SW<  [linkwatch]
+  216 root         0 SW<  [ipv6_addrconf]
+  227 root         0 SW<  [deferwq]
+  258 root         0 SW   [fc_task]
+  259 root         0 SW   [bcmFlwStatsTask]
+  266 root         0 SW   [bcmsw_rx]
+  273 root         0 SW   [bcmsw]
+  282 root         0 SW   [fc_wfd_defer]
+  326 root         0 SW   [dhd_watchdog_th]
+  327 root         0 SW   [dhd0_dpc]
+  328 root         0 SW   [wfd0-thrd]
+  337 root         0 SW   [wl1-kthrd]
+  340 root         0 SW   [wfd1-thrd]
+  455 ubus       936 S    /sbin/ubusd
+  456 root      1180 S    /bin/login -f root
+  479 root       848 S    /sbin/urngd
+  615 logd      1000 S    /sbin/logd -S 64
+  670 root      2008 S    /sbin/rpcd -s /var/run/ubus/ubus.sock -t 30
+  794 root       976 S    /usr/sbin/dropbear -F -P /var/run/dropbear.main.pid -p 22 -K 300 -T 3
+  858 root      2808 S    /sbin/netifd -l 2
+  947 root         0 SW   [kworker/0:2]
+ 1025 root      5264 S    /usr/sbin/uhttpd -f -h /www -r ERO1-OpenWrt-RAM -x /cgi-bin -t 60 -T 30 -k 20 -A 1 -n 3 -N 100 -R -p 0.0.
+ 1166 root      1180 S    udhcpc -p /var/run/udhcpc-eth0.pid -s /lib/netifd/dhcp.script -f -t 0 -i eth0 -x hostname:ERO1-OpenWrt-RA
+ 1201 nobody    1148 S    /usr/sbin/dnsmasq --conf-file=/dev/null --no-hosts --interface=br-guest --bind-interfaces --except-interf
+ 1206 root      1216 S    -ash
+ 1524 root      1192 S    {ERO1-FULL-READO} /bin/sh /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.sh
+ 2227 root      1192 S    {ERO1-FULL-READO} /bin/sh /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.sh
+ 2228 root      1192 S    {ERO1-FULL-READO} /bin/sh /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.sh
+ 2229 root      1236 R    sed -E -e s/((password|passwd|passphrase|psk|secret|token|private_key|radius_secret|wpa_key|sae_password|
+ 2230 root      1188 R    ps w
+[exit_code=0]
+
+### COMMAND: ubus objects
+container
+file
+hotplug.block
+hotplug.dhcp
+hotplug.ieee80211
+hotplug.iface
+hotplug.leds
+hotplug.neigh
+hotplug.net
+hotplug.ntp
+hotplug.tftp
+iwinfo
+log
+luci
+luci-rpc
+network
+network.device
+network.interface
+network.interface.lan
+network.rrdns
+network.wireless
+rc
+service
+session
+system
+uci
+[exit_code=0]
+
+### COMMAND: ubus system board
+{
+        "kernel": "4.1.51",
+        "hostname": "ERO1-OpenWrt-RAM",
+        "system": "ARMv7 Processor rev 5 (v7l)",
+        "model": "Broadcom BCM947189",
+        "board_name": "brcm,bcm947189",
+        "rootfs_type": "initramfs",
+        "release": {
+                "distribution": "OpenWrt",
+                "version": "SNAPSHOT",
+                "revision": "r0-14d187f",
+                "target": "bcm53xx/generic",
+                "description": "OpenWrt SNAPSHOT r0-14d187f"
+        }
+}
+[exit_code=0]
+
+### COMMAND: ubus system info
+{
+        "localtime": 7686,
+        "uptime": 7687,
+        "load": [
+                11520,
+                3808,
+                800
+        ],
+        "memory": {
+                "total": 260943872,
+                "free": 117284864,
+                "shared": 0,
+                "buffered": 0,
+                "available": 117530624,
+                "cached": 41009152
+        },
+        "root": {
+                "total": 0,
+                "free": 0,
+                "used": 0,
+                "avail": 0
+        },
+        "tmp": {
+                "total": 0,
+                "free": 0,
+                "used": 0,
+                "avail": 0
+        },
+        "swap": {
+                "total": 0,
+                "free": 0
+        }
+}
+[exit_code=0]
+
+### COMMAND: ubus network interface dump
+{
+        "interface": [
+                {
+                        "interface": "lan",
+                        "up": true,
+                        "pending": false,
+                        "available": true,
+                        "autostart": true,
+                        "dynamic": false,
+                        "uptime": 7663,
+                        "l3_device": "eth0",
+                        "proto": "dhcp",
+                        "device": "eth0",
+                        "updated": [
+                                "addresses",
+                                "routes",
+                                "data"
+                        ],
+                        "metric": 10,
+                        "dns_metric": 0,
+                        "delegation": true,
+                        "ipv4-address": [
+                                {
+                                        "address": "192.168.5.118",
+                                        "mask": 24
+                                }
+                        ],
+                        "ipv6-address": [
+
+                        ],
+                        "ipv6-prefix": [
+
+                        ],
+                        "ipv6-prefix-assignment": [
+
+                        ],
+                        "route": [
+                                {
+                                        "target": "0.0.0.0",
+                                        "mask": 0,
+                                        "nexthop": "192.168.5.1",
+                                        "source": "192.168.5.118/32"
+                                }
+                        ],
+                        "dns-server": [
+                                "192.168.5.1"
+                        ],
+                        "dns-search": [
+
+                        ],
+                        "neighbors": [
+
+                        ],
+                        "inactive": {
+                                "ipv4-address": [
+
+                                ],
+                                "ipv6-address": [
+
+                                ],
+                                "route": [
+
+                                ],
+                                "dns-server": [
+
+                                ],
+                                "dns-search": [
+
+                                ],
+                                "neighbors": [
+
+                                ]
+                        },
+                        "data": {
+                                "dhcpserver": "192.168.5.1",
+                                "leasetime": 86400
+                        }
+                }
+        ]
+}
+[exit_code=0]
+
+### COMMAND: init scripts list
+drwxr-xr-x    2 root     root           0 Jan 27  2024 .
+drwxr-xr-x   28 root     root           0 Jan  1 00:00 ..
+-rwxr-xr-x    1 root     root         538 Dec 20  2026 boot
+-rwxr-xr-x    1 root     root         846 Dec 14  2026 cron
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 dnsmasq
+-rwxr-xr-x    1 root     root          79 Dec 20  2026 done
+-rwxr-xr-x    1 root     root       13.1K Dec 14  2026 dropbear
+-rwxr-xr-x    1 root     root         393 Dec 22  2026 ero1-wifi
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 firewall
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 fstab
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 gpio_switch
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 led
+-rwxr-xr-x    1 root     root        2.6K May 18  2023 log
+-rwxr-xr-x    1 root     root        2.9K Dec 14  2026 network
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 nvram
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 odhcpd
+-rwxr-xr-x    1 root     root        1.7K Dec 14  2026 openssl
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 packet_steering
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 relayd
+-rwxr-xr-x    1 root     root         393 Aug 11  2023 rpcd
+-rwxr-xr-x    1 root     root        1.2K Dec 14  2026 sysctl
+-rwxr-xr-x    1 root     root         764 Dec 14  2026 sysfixtime
+-rwxr-xr-x    1 root     root        3.2K Dec 14  2026 sysntpd
+-rwxr-xr-x    1 root     root        1012 Dec 14  2026 system
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 ubihealthd
+-rwxr-xr-x    1 root     root        1.5K Dec 14  2026 ucitrack
+-rwxr-xr-x    1 root     root        5.9K Jan 27  2024 uhttpd
+-rwxr-xr-x    1 root     root         125 Dec 14  2026 umount
+-rwxr-xr-x    1 root     root         239 Dec 14  2026 urandom_seed
+-rwxr-xr-x    1 root     root         220 Dec 14  2026 urngd
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 ustpd
+-rwxr-xr-x    1 root     root          67 Dec 20  2026 wpad
+[exit_code=0]
+
+### COMMAND: enabled rc.d links
+drwxr-sr-x    2 root     root           0 Dec 21  2026 .
+drwxr-xr-x   28 root     root           0 Jan  1 00:00 ..
+lrwxrwxrwx    1 root     root          18 Dec 14  2026 K50dropbear -> ../init.d/dropbear
+lrwxrwxrwx    1 root     root          13 Dec 14  2026 K89log -> ../init.d/log
+lrwxrwxrwx    1 root     root          14 Dec 14  2026 K90boot -> ../init.d/boot
+lrwxrwxrwx    1 root     root          17 Dec 14  2026 K90network -> ../init.d/network
+lrwxrwxrwx    1 root     root          15 Dec 14  2026 S00urngd -> ../init.d/urngd
+lrwxrwxrwx    1 root     root          14 Dec 14  2026 S10boot -> ../init.d/boot
+lrwxrwxrwx    1 root     root          16 Dec 14  2026 S10system -> ../init.d/system
+lrwxrwxrwx    1 root     root          16 Dec 14  2026 S11sysctl -> ../init.d/sysctl
+lrwxrwxrwx    1 root     root          13 Dec 14  2026 S12log -> ../init.d/log
+lrwxrwxrwx    1 root     root          14 Dec 14  2026 S12rpcd -> ../init.d/rpcd
+lrwxrwxrwx    1 root     root          17 Dec 14  2026 S13openssl -> ../init.d/openssl
+lrwxrwxrwx    1 root     root          18 Dec 14  2026 S19dropbear -> ../init.d/dropbear
+lrwxrwxrwx    1 root     root          17 Dec 14  2026 S20network -> ../init.d/network
+lrwxrwxrwx    1 root     root          19 Dec 22  2026 S35ero1-wifi -> ../init.d/ero1-wifi
+lrwxrwxrwx    1 root     root          16 Dec 14  2026 S50uhttpd -> ../init.d/uhttpd
+lrwxrwxrwx    1 root     root          22 Dec 14  2026 S99urandom_seed -> ../init.d/urandom_seed
+[exit_code=0]
+
+### COMMAND: procd service list
+{
+        "dropbear": {
+                "instances": {
+                        "instance1": {
+                                "running": true,
+                                "pid": 794,
+                                "command": [
+                                        "/usr/sbin/dropbear",
+                                        "-F",
+                                        "-P",
+                                        "/var/run/dropbear.main.pid",
+                                        "-p",
+                                        "22",
+                                        "-K",
+                                        "300",
+                                        "-T",
+                                        "3"
+                                ],
+                                "term_timeout": 5,
+                                "data": {
+                                        "mdns": {
+                                                "ssh_22": {
+                                                        "service": "_ssh._tcp.local",
+                                                        "port": 22,
+                                                        "txt": [
+                                                                "daemon=dropbear"
+                                                        ]
+                                                }
+                                        }
+                                },
+                                "respawn": {
+                                        "threshold": 3600,
+                                        "timeout": 5,
+                                        "retry": 5
+                                }
+                        }
+                }
+        },
+        "log": {
+                "instances": {
+                        "logd": {
+                                "running": true,
+                                "pid": 615,
+                                "command": [
+                                        "/sbin/logd",
+                                        "-S",
+                                        "64"
+                                ],
+                                "term_timeout": 5,
+                                "respawn": {
+                                        "threshold": 5,
+                                        "timeout": 1,
+                                        "retry": -1
+                                }
+                        }
+                }
+        },
+        "network": {
+                "instances": {
+                        "instance1": {
+                                "running": true,
+                                "pid": 858,
+                                "command": [
+                                        "/sbin/netifd",
+                                        "-l",
+                                        "2"
+                                ],
+                                "term_timeout": 5,
+                                "limits": {
+                                        "core": "unlimited"
+                                },
+                                "respawn": {
+                                        "threshold": 3600,
+                                        "timeout": 5,
+                                        "retry": 5
+                                }
+                        }
+                }
+        },
+        "rpcd": {
+                "instances": {
+                        "instance1": {
+                                "running": true,
+                                "pid": 670,
+                                "command": [
+                                        "/sbin/rpcd",
+                                        "-s",
+                                        "/var/run/ubus/ubus.sock",
+                                        "-t",
+                                        "30"
+                                ],
+                                "term_timeout": 5,
+                                "respawn": {
+                                        "threshold": 3600,
+                                        "timeout": 5,
+                                        "retry": 5
+                                }
+                        }
+                }
+        },
+        "system": {
+
+        },
+        "ubus": {
+                "instances": {
+                        "instance1": {
+                                "running": true,
+                                "pid": 455,
+                                "command": [
+                                        "/sbin/ubusd"
+                                ],
+                                "term_timeout": 5,
+                                "respawn": {
+                                        "threshold": 3600,
+                                        "timeout": 1,
+                                        "retry": 0
+                                },
+                                "user": "ubus",
+                                "group": "ubus"
+                        }
+                }
+        },
+        "uhttpd": {
+                "instances": {
+                        "instance1": {
+                                "running": true,
+                                "pid": 1025,
+                                "command": [
+                                        "/usr/sbin/uhttpd",
+                                        "-f",
+                                        "-h",
+                                        "/www",
+                                        "-r",
+                                        "ERO1-OpenWrt-RAM",
+                                        "-x",
+                                        "/cgi-bin",
+                                        "-t",
+                                        "60",
+                                        "-T",
+                                        "30",
+                                        "-k",
+                                        "20",
+                                        "-A",
+                                        "1",
+                                        "-n",
+                                        "3",
+                                        "-N",
+                                        "100",
+                                        "-R",
+                                        "-p",
+                                        "0.0.0.0:80",
+                                        "-p",
+                                        "[::]:80",
+                                        "-C",
+                                        "/etc/uhttpd.crt",
+                                        "-K",
+                                        "/etc/uhttpd.key",
+                                        "-s",
+                                        "0.0.0.0:443",
+                                        "-s",
+                                        "[::]:443"
+                                ],
+                                "term_timeout": 5,
+                                "respawn": {
+                                        "threshold": 3600,
+                                        "timeout": 5,
+                                        "retry": 5
+                                }
+                        }
+                }
+        },
+        "urandom_seed": {
+                "instances": {
+                        "urandom_seed": {
+                                "running": false,
+                                "command": [
+                                        "/sbin/urandom_seed"
+                                ],
+                                "term_timeout": 5,
+                                "exit_code": 0
+                        }
+                }
+        },
+        "urngd": {
+                "instances": {
+                        "instance1": {
+                                "running": true,
+                                "pid": 479,
+                                "command": [
+                                        "/sbin/urngd"
+                                ],
+                                "term_timeout": 5
+                        }
+                }
+        }
+}
+[exit_code=0]
+
+================================================================
+### 10 - THERMAL / HWMON / POWER / GPIO / LED INVENTORY
+================================================================
+
+### COMMAND: thermal sysfs values
+[exit_code=0]
+
+### COMMAND: hwmon sysfs values
+[exit_code=0]
+
+### COMMAND: power supply sysfs values
+[exit_code=0]
+
+### COMMAND: regulator sysfs names and state
+[exit_code=0]
+
+### COMMAND: GPIO sysfs inventory
+ls: /sys/class/gpio: No such file or directory
+ls: /sys/bus/gpio/devices: No such file or directory
+[exit_code=1]
+
+### COMMAND: LED sysfs inventory
+[exit_code=0]
+
+================================================================
+### 11 - BOOT / KERNEL / SYSTEM LOGS
+================================================================
+
+### COMMAND: dmesg full kernel ring buffer
+PPP generic driver version 2.4.2
+PPP BSD Compression module registered
+PPP Deflate Compression module registered
+NET: Registered protocol family 24
+brcmboard registered
+brcmboard: brcm_board_init entry
+brcm_board_init: Reset config Interrupt gpio is 5
+Total # RxBds=4192
+bcmPktDmaBds_init: Broadcom Packet DMA BDs initialized
+
+PCIe HCD (impl2)
+  bcm947xx-pcie: found core [0] Rev [ 0. 5]
+bcm947xx-pcie bcm947xx-pcie.0: PCI host bridge to bus 0000:00
+pci_bus 0000:00: root bus resource [mem 0x10000000-0x17ffffff]
+pci_bus 0000:00: root bus resource [bus 00-01]
+pci 0000:00:00.0: [14e4:d145] type 01 class 0x060400
+pci 0000:00:00.0: PME# supported from D0 D3hot D3cold
+pci 0000:00:01.0: [14e4:43c8] type 00 class 0x028000
+pci 0000:00:01.0: reg 0x10: [mem 0x18001000-0x18001fff]
+pci 0000:00:01.0: reg 0x30: [mem 0x00000000-0x000007ff pref]
+pci 0000:00:0a.0: [14e4:43c8] type 00 class 0x028000
+pci 0000:00:0a.0: reg 0x10: [mem 0x1800a000-0x1800afff]
+pci 0000:00:0a.0: reg 0x30: [mem 0x00000000-0x000007ff pref]
+PCI: bus0: Fast back to back transfers disabled
+pci_bus 0000:01: busn_res: can not insert [bus 01-04] under [bus 00-01] (conflicts with (null) [bus 00-01])
+pci 0000:01:00.0: [14e4:4365] type 00 class 0x028000
+pci 0000:01:00.0: reg 0x10: [mem 0x00000000-0x00007fff 64bit]
+pci 0000:01:00.0: reg 0x18: [mem 0x00000000-0x007fffff 64bit]
+pci 0000:01:00.0: reg 0x20: [mem 0x00000000-0x000fffff 64bit pref]
+pci 0000:01:00.0: supports D1 D2
+pci 0000:00:00.0: Checking PCIe ASPM for vendor 14e4 device 4365
+PCI: bus1: Fast back to back transfers disabled
+pci 0000:00:00.0: BAR 8: assigned [mem 0x10000000-0x10bfffff]
+pci 0000:00:00.0: BAR 9: assigned [mem 0x10c00000-0x10cfffff 64bit pref]
+pci 0000:00:01.0: BAR 0: assigned [mem 0x10d00000-0x10d00fff]
+pci 0000:00:0a.0: BAR 0: assigned [mem 0x10d01000-0x10d01fff]
+pci 0000:00:01.0: BAR 6: assigned [mem 0x10d02000-0x10d027ff pref]
+pci 0000:00:0a.0: BAR 6: assigned [mem 0x10d02800-0x10d02fff pref]
+pci 0000:01:00.0: BAR 2: assigned [mem 0x10000000-0x107fffff 64bit]
+pci 0000:01:00.0: BAR 4: assigned [mem 0x10c00000-0x10cfffff 64bit pref]
+pci 0000:01:00.0: BAR 0: assigned [mem 0x10800000-0x10807fff 64bit]
+pci 0000:00:00.0: PCI bridge to [bus 01-04]
+pci 0000:00:00.0:   bridge window [mem 0x10000000-0x10bfffff]
+pci 0000:00:00.0:   bridge window [mem 0x10c00000-0x10cfffff 64bit pref]
+pcieport 0000:00:00.0: enabling device (0140 -> 0142)
+pcieport 0000:00:00.0: Max Payload Size set to  512/ 512 (was  512), Max Read Rq  512
+pci 0000:01:00.0: Max Payload Size set to  512/ 512 (was  128), Max Read Rq  512
+GACT probability NOT on
+Mirror/redirect action on
+u32 classifier
+    input device check on
+    Actions configured
+Initializing XFRM netlink socket
+NET: Registered protocol family 10
+sit: IPv6 over IPv4 tunneling driver
+NET: Registered protocol family 17
+NET: Registered protocol family 15
+bridge: automatic filtering via arp/ip/ip6tables has been deprecated. Update your scripts to load br_netfilter if you need this.
+Ebtables v2.0 registered
+ebt_time registered
+ebt_ftos registered
+ebt_wmm_mark registered
+8021q: 802.1Q VLAN Support v1.8
+Registering SWP/SWPB emulation handler
+Freeing unused kernel memory: 188K
+bcm_bpm: module license 'unspecified' taints kernel.
+Disabling lock debugging due to kernel taint
+BPM: tot_mem_size=268435456B (256MB), buf_mem_size <10%> =26843540B (25MB), num of buffers=10230, buf size=2624
+Broadcom BPM Module Char Driver v0.1 Registered<3004>
+brcmchipinfo: brcm_chipinfo_init entry
+NBUFF v1.0 Initialized
+npe_max_ent<2048> npe_ht_ent<512>
+Total # of labels = 67
+Initialized fcache state
+Broadcom Packet Flow Cache  Char Driver v4.0 Registered<3002>
+fc_timer_task created successfully
+Created Proc FS /procfs/fcache
+Broadcom Packet Flow Cache registered with netdev chain
+Broadcom Packet Flow Cache learning via BLOG enabled.
+flwStatsThread created. numFlwsPerPoll 34 maxFlwIdx 1023
+Fcache Pathstats created
+Constructed Broadcom Packet Flow Cache v4.0
+Broadcom BCM47189_1 Ethernet Network Device v0.1
+ETH Init: Ch:0 - 800 tx BDs at 0xd09b1000
+ETH Init: Ch:0 - 100 rx BDs at 0xd09b6000
+ETH Init: Ch:1 - 800 tx BDs at 0xd09b8000
+ETH Init: Ch:1 - 4092 rx BDs at 0xd09bd000
+dgasp: kerSysRegisterDyingGaspHandler: bcmsw registered
+eth0: <Int sw port: 1> <Logical : 01> PHY_ID <0x021ff019:0x19:External RGMII PHY> MXX:XX:XX:XX:XX:XX:CF
+Int switch port 1; Adv capability change : MII=0x01e1, GMII=0x0700
+All Port Bit Map: 0x0002: eth0
+   Chip WAN Only Ports 0000, Defined WAN Only Ports 0000, WAN Only Port Result: 0x0000:
+   Chip WAN Preffered Ports 0000, Defined WAN Preffered Ports 0000, WAN Preffered Port Result: 0x0000:
+   Chip LAN Only Ports 0000, Defined LAN Only Ports 0000, LAN Only Port Result: 0x0000:
+   WAN/LAN Both Capable Ports 0x0002:eth0
+Enable MAC core 1 Rx & Tx (set bitMask 0x03)
+====  FC base WFD initialed  =====
+Wifi Forwarding Driver is initialized!
+Broadcom 802.1Q VLAN Interface, v0.1
+Initializing WLCSM Module
+WLCSM Module loaded successfully
+DHD_FKB_POOL size is:1280 and entry size:2048
+fkbpool address range: cc800000 <-> cca80000
+DHD_PKTTAG POOL size is:2592 and entry size:64
+dhd_module_init in
+dhd_queue_budget = 256
+dhd_sta_threshold = 2048
+dhd_if_threshold = 65536
+no wifi platform data, skip
+dhdpcie_pci_probe: chipmatch failed!! Unsupported vendor 14e4 device 43c8
+dhdpcie_pci_probe: chipmatch failed!! Unsupported vendor 14e4 device 43c8
+PCI_PROBE:  bus 1, slot 0,vendor 14E4, device 4365(good PCI location)
+dhdpcie_init: can't find adapter info for this chip
+pcieh 0000:01:00.0: enabling device (0140 -> 0142)
+DHD: dongle ram size is set to 1835008(orig 1835008) at 0x200000
+osl_pcie_mps_limit: MPS 512 MRR 512 devctl 0x102c50
+osl_pcie_mps_limit: override PCIE device MPS from 512 to 256
+osl_pcie_mps_limit: override PCIE RC MPS to 256
+dhd:0: fw path:(null) nv path:(null)
+dhd_prealloc_attach: pre-allocated buffer mode is enabled (allocskbsz=4096)
+dhd_attach(): thread:dhd_watchdog_thread:146 started
+dhd_attach(): thread:dhd0_dpc:147 started
+dhd_deferred_work_init: work queue initialized
+dhd_macdbg_attach: psvmpmems ccddb000 svmpmems_sz 13
+WFD Queue 0: qid:0 wfd_idx=0 max_size=1024 defer:0
+WFD Queue 1: qid:1 wfd_idx=0 max_size=1024 defer:0
+ wfd_bind: Dev wl%d wfd_idx 0 wl_radio_idx 0 Type fkb configured WFD thread wfd0-thrd minQId/maxQId (0/1), status (0) qmask 0x3
+Instantiating WFD 0 thread
+dhd:0: fw path:(null) nv path:(null)
+dhd_bus_download_firmware: firmware path=/etc/wlan/dhd, nvram path=
+update_firmware_path: pfw_path = /etc/wlan/dhd
+========= devpath:pcie/0/1/ =========
+dhdpcie_ramsize_adj: Enter
+dhd_bea_read_header: Not a .bea header
+mutxmax nvram is not set, using platform default
+dhdpcie_ramsize_adj: Returning 128KB to BMC
+dhdpcie_ramsize_adj: Adjust dongle RAMSIZE to 0x220000
+dhdpcie_download_code_file: download firmware /etc/wlan/dhd/4366c0/rtecdc.bin
+dhd_bea_read_header: Not a .bea header
+_dhdpcie_download_firmware: Notify the dongle of the RAM size 0x220000
+dhdpcie_bus_write_vars: Download, Upload and compare of NVRAM succeeded.
+PCIe shared addr (0x002c7d74) read took 165023 usec before dongle is ready
+DMA RX offset from shared Area 0
+dhdpcie_readshared: Dongle advertizes 2 size indices
+dhdpcie_readshared: Host support DMAing indices: H2D:1 - D2H:1. FW supports it
+H2D DMA WR INDX : array size 532 = 2 * 266
+D2H DMA RD INDX : array size 6 = 2 * 3
+D2H DMA WR INDX : array size 6 = 2 * 3
+H2D DMA RD INDX : array size 532 = 2 * 266
+ring_info_raw: 56
+10 61 41 00 e0 71 41 00 f4 73 41 00 08 76 41 00
+0e 76 41 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 0a 01 00 00
+dhdpcie_readshared: max H2D queues 266
+dhd_bus_start: Initializing 266 h2drings
+dhd_bus_cmn_writeshared:
+  0000: 00 90 8c 0f 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 80 32 04 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 a0 20 06 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 00 32 04 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 40 32 04 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 00 40 0c 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 10 14 00
+dhd_bus_cmn_writeshared:
+  0000: 00 5e 5a 0b 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 7c 5a 0b 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 00 40 5a 0b 00 00 00 00
+dhd_bus_cmn_writeshared:
+  0000: 80 5e 5a 0b 00 00 00 00
+Attach flowrings pool for 264 rings
+dhd_macdbg_event_handler: d11regs cb5a7400 d11regs_sz 43
+dhd_rx_frame: net device is NOT registered. drop event packet
+dhd_macdbg_event_handler: d11regs c42d5400 d11regs_sz 29
+dhd_rx_frame: net device is NOT registered. drop event packet
+CUR_ETHERADDR : 6
+00 b8 c2 50 86 86
+dhd_sync_with_dongle: GET_REVINFO device 0x43c5, vendor 0x14e4, chipnum 0xaa90
+
+Dongle Host Driver, version 9.10.178.90.cpe5.02L.05p1.0-kdb
+Compiled from
+wfd_registerdevice Successfully registered dev wl0 ifidx 0 wfd_idx 0
+dhd_module_init out
+--SMP support
+wl: dsl_tx_pkt_flush_len=338
+wl: norm_wmark_tot=3924, pktc_wmark_tot=3924
+wl 0000:00:01.0: enabling device (0140 -> 0142)
+wl: passivemode=0
+wl1: creating kthread wl1-kthrd
+========= devpath:sb/1/ =========
+wl1: allocskbmode=1 currallocskbsz=3500
+WFD Queue 2: qid:0 wfd_idx=1 max_size=1024 defer:1
+WFD Queue 3: qid:1 wfd_idx=1 max_size=1024 defer:0
+ wfd_bind: Dev wl%d wfd_idx 1 wl_radio_idx 1 Type skb configured WFD thread wfd1-thrd minQId/maxQId (0/1), status (0) qmask 0xc
+Instantiating WFD 1 thread
+wl1: Broadcom BCM43c8 802.11 Wireless Controller 9.10.178.90 (r773816 WLTEST)
+dgasp: kerSysRegisterDyingGaspHandler: wl1 registered
+init: Console is alive
+kmodloader: loading kernel modules from /etc/modules-boot.d/*
+kmodloader: done loading kernel modules from /etc/modules-boot.d/*
+init: - preinit -
+procd: - early -
+procd: - ubus -
+random: ubusd urandom read with 123 bits of entropy available
+procd: - init -
+eth0 (Int switch port: 1) (Logical Port: 1) Link UP 1000 mbps full duplex
+urngd: v1.0.2 started.
+random: nonblocking pool is initialized
+wfd_registerdevice Successfully registered dev wl0.1 ifidx 1 wfd_idx 0
+wfd_registerdevice Successfully registered dev wl0.2 ifidx 2 wfd_idx 0
+device wl0.1 entered promiscuous mode
+device wl1 entered promiscuous mode
+br-guest: port 2(wl1) entered forwarding state
+br-guest: port 2(wl1) entered forwarding state
+br-guest: port 1(wl0.1) entered forwarding state
+br-guest: port 1(wl0.1) entered forwarding state
+br-guest: port 2(wl1) entered forwarding state
+br-guest: port 1(wl0.1) entered forwarding state
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+ Multiap is not enabled
+[exit_code=0]
+
+### COMMAND: logread full system log
+Thu Jan  1 00:00:07 1970 kern.warn kernel: gbpm_do_work scheduled
+Thu Jan  1 00:00:07 1970 kern.warn kernel: BLOG v3.0 Initialized
+Thu Jan  1 00:00:07 1970 kern.warn kernel: BLOG Rule v1.0 Initialized
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Broadcom IQoS v1.0 initialized
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Broadcom GBPM v0.1 initialized
+Thu Jan  1 00:00:07 1970 kern.info kernel: Switched to clocksource arch_sys_counter
+Thu Jan  1 00:00:07 1970 kern.info kernel: NET: Registered protocol family 2
+Thu Jan  1 00:00:07 1970 kern.info kernel: TCP established hash table entries: 2048 (order: 1, 8192 bytes)
+Thu Jan  1 00:00:07 1970 kern.info kernel: TCP bind hash table entries: 2048 (order: 2, 16384 bytes)
+Thu Jan  1 00:00:07 1970 kern.info kernel: TCP: Hash tables configured (established 2048 bind 2048)
+Thu Jan  1 00:00:07 1970 kern.info kernel: UDP hash table entries: 256 (order: 1, 8192 bytes)
+Thu Jan  1 00:00:07 1970 kern.info kernel: UDP-Lite hash table entries: 256 (order: 1, 8192 bytes)
+Thu Jan  1 00:00:07 1970 kern.info kernel: NET: Registered protocol family 1
+Thu Jan  1 00:00:07 1970 kern.debug kernel: PCI: CLS 0 bytes, default 64
+Thu Jan  1 00:00:07 1970 kern.info kernel: Trying to unpack rootfs image as initramfs...
+Thu Jan  1 00:00:07 1970 kern.info kernel: Freeing initrd memory: 36284K
+Thu Jan  1 00:00:07 1970 kern.info kernel: squashfs: version 4.0 (2009/01/31) Phillip Lougher
+Thu Jan  1 00:00:07 1970 kern.info kernel: jffs2: version 2.2. (NAND) (SUMMARY)  © 2001-2006 Red Hat, Inc.
+Thu Jan  1 00:00:07 1970 kern.info kernel: io scheduler noop registered (default)
+Thu Jan  1 00:00:07 1970 kern.info kernel: Serial=<REDACTED>
+Thu Jan  1 00:00:07 1970 kern.info kernel: console [ttyS0] disabled
+Thu Jan  1 00:00:07 1970 kern.info kernel: 18000300.serial=<REDACTED>
+Thu Jan  1 00:00:07 1970 kern.info kernel: console [ttyS0] enabled
+Thu Jan  1 00:00:07 1970 kern.info kernel: brd: module loaded
+Thu Jan  1 00:00:07 1970 kern.info kernel: loop: module loaded
+Thu Jan  1 00:00:07 1970 kern.info kernel: PPP generic driver version 2.4.2
+Thu Jan  1 00:00:07 1970 kern.info kernel: PPP BSD Compression module registered
+Thu Jan  1 00:00:07 1970 kern.info kernel: PPP Deflate Compression module registered
+Thu Jan  1 00:00:07 1970 kern.info kernel: NET: Registered protocol family 24
+Thu Jan  1 00:00:07 1970 kern.alert kernel: brcmboard registered
+Thu Jan  1 00:00:07 1970 kern.warn kernel: brcmboard: brcm_board_init entry
+Thu Jan  1 00:00:07 1970 kern.warn kernel: brcm_board_init: Reset config Interrupt gpio is 5
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Total # RxBds=4192
+Thu Jan  1 00:00:07 1970 kern.warn kernel: bcmPktDmaBds_init: Broadcom Packet DMA BDs initialized
+Thu Jan  1 00:00:07 1970 kern.warn kernel:
+Thu Jan  1 00:00:07 1970 kern.warn kernel: PCIe HCD (impl2)
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   bcm947xx-pcie: found core [0] Rev [ 0. 5]
+Thu Jan  1 00:00:07 1970 kern.info kernel: bcm947xx-pcie bcm947xx-pcie.0: PCI host bridge to bus 0000:00
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci_bus 0000:00: root bus resource [mem 0x10000000-0x17ffffff]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci_bus 0000:00: root bus resource [bus 00-01]
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:00.0: [14e4:d145] type 01 class 0x060400
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:00.0: PME# supported from D0 D3hot D3cold
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:01.0: [14e4:43c8] type 00 class 0x028000
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:01.0: reg 0x10: [mem 0x18001000-0x18001fff]
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:01.0: reg 0x30: [mem 0x00000000-0x000007ff pref]
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:0a.0: [14e4:43c8] type 00 class 0x028000
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:0a.0: reg 0x10: [mem 0x1800a000-0x1800afff]
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:0a.0: reg 0x30: [mem 0x00000000-0x000007ff pref]
+Thu Jan  1 00:00:07 1970 kern.info kernel: PCI: bus0: Fast back to back transfers disabled
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci_bus 0000:01: busn_res: can not insert [bus 01-04] under [bus 00-01] (conflicts with (null) [bus 00-01])
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:01:00.0: [14e4:4365] type 00 class 0x028000
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:01:00.0: reg 0x10: [mem 0x00000000-0x00007fff 64bit]
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:01:00.0: reg 0x18: [mem 0x00000000-0x007fffff 64bit]
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:01:00.0: reg 0x20: [mem 0x00000000-0x000fffff 64bit pref]
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:01:00.0: supports D1 D2
+Thu Jan  1 00:00:07 1970 kern.debug kernel: pci 0000:00:00.0: Checking PCIe ASPM for vendor 14e4 device 4365
+Thu Jan  1 00:00:07 1970 kern.info kernel: PCI: bus1: Fast back to back transfers disabled
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:00.0: BAR 8: assigned [mem 0x10000000-0x10bfffff]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:00.0: BAR 9: assigned [mem 0x10c00000-0x10cfffff 64bit pref]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:01.0: BAR 0: assigned [mem 0x10d00000-0x10d00fff]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:0a.0: BAR 0: assigned [mem 0x10d01000-0x10d01fff]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:01.0: BAR 6: assigned [mem 0x10d02000-0x10d027ff pref]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:0a.0: BAR 6: assigned [mem 0x10d02800-0x10d02fff pref]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:01:00.0: BAR 2: assigned [mem 0x10000000-0x107fffff 64bit]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:01:00.0: BAR 4: assigned [mem 0x10c00000-0x10cfffff 64bit pref]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:01:00.0: BAR 0: assigned [mem 0x10800000-0x10807fff 64bit]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:00.0: PCI bridge to [bus 01-04]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:00.0:   bridge window [mem 0x10000000-0x10bfffff]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:00:00.0:   bridge window [mem 0x10c00000-0x10cfffff 64bit pref]
+Thu Jan  1 00:00:07 1970 kern.info kernel: pcieport 0000:00:00.0: enabling device (0140 -> 0142)
+Thu Jan  1 00:00:07 1970 kern.info kernel: pcieport 0000:00:00.0: Max Payload Size set to  512/ 512 (was  512), Max Read Rq  512
+Thu Jan  1 00:00:07 1970 kern.info kernel: pci 0000:01:00.0: Max Payload Size set to  512/ 512 (was  128), Max Read Rq  512
+Thu Jan  1 00:00:07 1970 kern.info kernel: GACT probability NOT on
+Thu Jan  1 00:00:07 1970 kern.info kernel: Mirror/redirect action on
+Thu Jan  1 00:00:07 1970 kern.info kernel: u32 classifier
+Thu Jan  1 00:00:07 1970 kern.info kernel:     input device check on
+Thu Jan  1 00:00:07 1970 kern.info kernel:     Actions configured
+Thu Jan  1 00:00:07 1970 kern.info kernel: Initializing XFRM netlink socket
+Thu Jan  1 00:00:07 1970 kern.info kernel: NET: Registered protocol family 10
+Thu Jan  1 00:00:07 1970 kern.info kernel: sit: IPv6 over IPv4 tunneling driver
+Thu Jan  1 00:00:07 1970 kern.info kernel: NET: Registered protocol family 17
+Thu Jan  1 00:00:07 1970 kern.info kernel: NET: Registered protocol family 15
+Thu Jan  1 00:00:07 1970 kern.info kernel: bridge: automatic filtering via arp/ip/ip6tables has been deprecated. Update your scripts to load br_netfilter if you need this.
+Thu Jan  1 00:00:07 1970 kern.info kernel: Ebtables v2.0 registered
+Thu Jan  1 00:00:07 1970 kern.info kernel: ebt_time registered
+Thu Jan  1 00:00:07 1970 kern.info kernel: ebt_ftos registered
+Thu Jan  1 00:00:07 1970 kern.info kernel: ebt_wmm_mark registered
+Thu Jan  1 00:00:07 1970 kern.info kernel: 8021q: 802.1Q VLAN Support v1.8
+Thu Jan  1 00:00:07 1970 kern.notice kernel: Registering SWP/SWPB emulation handler
+Thu Jan  1 00:00:07 1970 kern.info kernel: Freeing unused kernel memory: 188K
+Thu Jan  1 00:00:07 1970 kern.warn kernel: bcm_bpm: module license 'unspecified' taints kernel.
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Disabling lock debugging due to kernel taint
+Thu Jan  1 00:00:07 1970 kern.warn kernel: BPM: tot_mem_size=268435456B (256MB), buf_mem_size <10%> =26843540B (25MB), num of buffers=10230, buf size=2624
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Broadcom BPM Module Char Driver v0.1 Registered<3004>
+Thu Jan  1 00:00:07 1970 kern.warn kernel: brcmchipinfo: brcm_chipinfo_init entry
+Thu Jan  1 00:00:07 1970 kern.warn kernel: NBUFF v1.0 Initialized
+Thu Jan  1 00:00:07 1970 kern.warn kernel: npe_max_ent<2048> npe_ht_ent<512>
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Total # of labels = 67
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Initialized fcache state
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Broadcom Packet Flow Cache  Char Driver v4.0 Registered<3002>
+Thu Jan  1 00:00:07 1970 kern.warn kernel: fc_timer_task created successfully
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Created Proc FS /procfs/fcache
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Broadcom Packet Flow Cache registered with netdev chain
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Broadcom Packet Flow Cache learning via BLOG enabled.
+Thu Jan  1 00:00:07 1970 kern.warn kernel: flwStatsThread created. numFlwsPerPoll 34 maxFlwIdx 1023
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Fcache Pathstats created
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Constructed Broadcom Packet Flow Cache v4.0
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Broadcom BCM47189_1 Ethernet Network Device v0.1
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ETH Init: Ch:0 - 800 tx BDs at 0xd09b1000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ETH Init: Ch:0 - 100 rx BDs at 0xd09b6000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ETH Init: Ch:1 - 800 tx BDs at 0xd09b8000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ETH Init: Ch:1 - 4092 rx BDs at 0xd09bd000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dgasp: kerSysRegisterDyingGaspHandler: bcmsw registered
+Thu Jan  1 00:00:07 1970 kern.warn kernel: eth0: <Int sw port: 1> <Logical : 01> PHY_ID <0x021ff019:0x19:External RGMII PHY> MXX:XX:XX:XX:XX:XX:CF
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Int switch port 1; Adv capability change : MII=0x01e1, GMII=0x0700
+Thu Jan  1 00:00:07 1970 kern.warn kernel: All Port Bit Map: 0x0002: eth0
+Thu Jan  1 00:00:07 1970 kern.warn kernel:    Chip WAN Only Ports 0000, Defined WAN Only Ports 0000, WAN Only Port Result: 0x0000:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:    Chip WAN Preffered Ports 0000, Defined WAN Preffered Ports 0000, WAN Preffered Port Result: 0x0000:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:    Chip LAN Only Ports 0000, Defined LAN Only Ports 0000, LAN Only Port Result: 0x0000:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:    WAN/LAN Both Capable Ports 0x0002:eth0
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Enable MAC core 1 Rx & Tx (set bitMask 0x03)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ====  FC base WFD initialed  =====
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Wifi Forwarding Driver is initialized!
+Thu Jan  1 00:00:07 1970 kern.info kernel: Broadcom 802.1Q VLAN Interface, v0.1
+Thu Jan  1 00:00:07 1970 kern.info kernel: Initializing WLCSM Module
+Thu Jan  1 00:00:07 1970 kern.info kernel: WLCSM Module loaded successfully
+Thu Jan  1 00:00:07 1970 kern.warn kernel: DHD_FKB_POOL size is:1280 and entry size:2048
+Thu Jan  1 00:00:07 1970 kern.warn kernel: fkbpool address range: cc800000 <-> cca80000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: DHD_PKTTAG POOL size is:2592 and entry size:64
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_module_init in
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_queue_budget = 256
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_sta_threshold = 2048
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_if_threshold = 65536
+Thu Jan  1 00:00:07 1970 kern.warn kernel: no wifi platform data, skip
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_pci_probe: chipmatch failed!! Unsupported vendor 14e4 device 43c8
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_pci_probe: chipmatch failed!! Unsupported vendor 14e4 device 43c8
+Thu Jan  1 00:00:07 1970 kern.warn kernel: PCI_PROBE:  bus 1, slot 0,vendor 14E4, device 4365(good PCI location)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_init: can't find adapter info for this chip
+Thu Jan  1 00:00:07 1970 kern.info kernel: pcieh 0000:01:00.0: enabling device (0140 -> 0142)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: DHD: dongle ram size is set to 1835008(orig 1835008) at 0x200000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: osl_pcie_mps_limit: MPS 512 MRR 512 devctl 0x102c50
+Thu Jan  1 00:00:07 1970 kern.warn kernel: osl_pcie_mps_limit: override PCIE device MPS from 512 to 256
+Thu Jan  1 00:00:07 1970 kern.warn kernel: osl_pcie_mps_limit: override PCIE RC MPS to 256
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd:0: fw path:(null) nv path:(null)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_prealloc_attach: pre-allocated buffer mode is enabled (allocskbsz=4096)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_attach(): thread:dhd_watchdog_thread:146 started
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_attach(): thread:dhd0_dpc:147 started
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_deferred_work_init: work queue initialized
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_macdbg_attach: psvmpmems ccddb000 svmpmems_sz 13
+Thu Jan  1 00:00:07 1970 kern.warn kernel: WFD Queue 0: qid:0 wfd_idx=0 max_size=1024 defer:0
+Thu Jan  1 00:00:07 1970 kern.warn kernel: WFD Queue 1: qid:1 wfd_idx=0 max_size=1024 defer:0
+Thu Jan  1 00:00:07 1970 kern.warn kernel:  wfd_bind: Dev wl%d wfd_idx 0 wl_radio_idx 0 Type fkb configured WFD thread wfd0-thrd minQId/maxQId (0/1), status (0) qmask 0x3
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Instantiating WFD 0 thread
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd:0: fw path:(null) nv path:(null)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_download_firmware: firmware path=/etc/wlan/dhd, nvram path=
+Thu Jan  1 00:00:07 1970 kern.warn kernel: update_firmware_path: pfw_path = /etc/wlan/dhd
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ========= devpath:pcie/0/1/ =========
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_ramsize_adj: Enter
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bea_read_header: Not a .bea header
+Thu Jan  1 00:00:07 1970 kern.warn kernel: mutxmax nvram is not set, using platform default
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_ramsize_adj: Returning 128KB to BMC
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_ramsize_adj: Adjust dongle RAMSIZE to 0x220000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_download_code_file: download firmware /etc/wlan/dhd/4366c0/rtecdc.bin
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bea_read_header: Not a .bea header
+Thu Jan  1 00:00:07 1970 kern.warn kernel: _dhdpcie_download_firmware: Notify the dongle of the RAM size 0x220000
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_bus_write_vars: Download, Upload and compare of NVRAM succeeded.
+Thu Jan  1 00:00:07 1970 kern.warn kernel: PCIe shared addr (0x002c7d74) read took 165023 usec before dongle is ready
+Thu Jan  1 00:00:07 1970 kern.warn kernel: DMA RX offset from shared Area 0
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_readshared: Dongle advertizes 2 size indices
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_readshared: Host support DMAing indices: H2D:1 - D2H:1. FW supports it
+Thu Jan  1 00:00:07 1970 kern.warn kernel: H2D DMA WR INDX : array size 532 = 2 * 266
+Thu Jan  1 00:00:07 1970 kern.warn kernel: D2H DMA RD INDX : array size 6 = 2 * 3
+Thu Jan  1 00:00:07 1970 kern.warn kernel: D2H DMA WR INDX : array size 6 = 2 * 3
+Thu Jan  1 00:00:07 1970 kern.warn kernel: H2D DMA RD INDX : array size 532 = 2 * 266
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ring_info_raw: 56
+Thu Jan  1 00:00:07 1970 kern.warn kernel: 10 61 41 00 e0 71 41 00 f4 73 41 00 08 76 41 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: 0e 76 41 00 00 00 00 00 00 00 00 00 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: 00 00 00 00 0a 01 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhdpcie_readshared: max H2D queues 266
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_start: Initializing 266 h2drings
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 90 8c 0f 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 80 32 04 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 a0 20 06 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 00 32 04 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 40 32 04 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 00 40 0c 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 10 14 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 5e 5a 0b 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 7c 5a 0b 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 00 40 5a 0b 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_bus_cmn_writeshared:
+Thu Jan  1 00:00:07 1970 kern.warn kernel:   0000: 80 5e 5a 0b 00 00 00 00
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Attach flowrings pool for 264 rings
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_macdbg_event_handler: d11regs cb5a7400 d11regs_sz 43
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_rx_frame: net device is NOT registered. drop event packet
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_macdbg_event_handler: d11regs c42d5400 d11regs_sz 29
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_rx_frame: net device is NOT registered. drop event packet
+Thu Jan  1 00:00:07 1970 kern.warn kernel: CUR_ETHERADDR : 6
+Thu Jan  1 00:00:07 1970 kern.warn kernel: 00 b8 c2 50 86 86
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_sync_with_dongle: GET_REVINFO device 0x43c5, vendor 0x14e4, chipnum 0xaa90
+Thu Jan  1 00:00:07 1970 kern.warn kernel:
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Dongle Host Driver, version 9.10.178.90.cpe5.02L.05p1.0-kdb
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Compiled from
+Thu Jan  1 00:00:07 1970 kern.warn kernel: wfd_registerdevice Successfully registered dev wl0 ifidx 0 wfd_idx 0
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dhd_module_init out
+Thu Jan  1 00:00:07 1970 kern.warn kernel: --SMP support
+Thu Jan  1 00:00:07 1970 kern.warn kernel: wl: dsl_tx_pkt_flush_len=338
+Thu Jan  1 00:00:07 1970 kern.warn kernel: wl: norm_wmark_tot=3924, pktc_wmark_tot=3924
+Thu Jan  1 00:00:07 1970 kern.info kernel: wl 0000:00:01.0: enabling device (0140 -> 0142)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: wl: passivemode=0
+Thu Jan  1 00:00:07 1970 kern.info kernel: wl1: creating kthread wl1-kthrd
+Thu Jan  1 00:00:07 1970 kern.warn kernel: ========= devpath:sb/1/ =========
+Thu Jan  1 00:00:07 1970 kern.warn kernel: wl1: allocskbmode=1 currallocskbsz=3500
+Thu Jan  1 00:00:07 1970 kern.warn kernel: WFD Queue 2: qid:0 wfd_idx=1 max_size=1024 defer:1
+Thu Jan  1 00:00:07 1970 kern.warn kernel: WFD Queue 3: qid:1 wfd_idx=1 max_size=1024 defer:0
+Thu Jan  1 00:00:07 1970 kern.warn kernel:  wfd_bind: Dev wl%d wfd_idx 1 wl_radio_idx 1 Type skb configured WFD thread wfd1-thrd minQId/maxQId (0/1), status (0) qmask 0xc
+Thu Jan  1 00:00:07 1970 kern.warn kernel: Instantiating WFD 1 thread
+Thu Jan  1 00:00:07 1970 kern.warn kernel: wl1: Broadcom BCM43c8 802.11 Wireless Controller 9.10.178.90 (r773816 WLTEST)
+Thu Jan  1 00:00:07 1970 kern.warn kernel: dgasp: kerSysRegisterDyingGaspHandler: wl1 registered
+Thu Jan  1 00:00:07 1970 user.info kernel: init: Console is alive
+Thu Jan  1 00:00:07 1970 user.info kernel: kmodloader: loading kernel modules from /etc/modules-boot.d/*
+Thu Jan  1 00:00:07 1970 user.info kernel: kmodloader: done loading kernel modules from /etc/modules-boot.d/*
+Thu Jan  1 00:00:07 1970 user.info kernel: init: - preinit -
+Thu Jan  1 00:00:07 1970 user.info kernel: procd: - early -
+Thu Jan  1 00:00:07 1970 user.info kernel: procd: - ubus -
+Thu Jan  1 00:00:07 1970 kern.notice kernel: random: ubusd urandom read with 123 bits of entropy available
+Thu Jan  1 00:00:07 1970 user.info kernel: procd: - init -
+Thu Jan  1 00:00:07 1970 kern.crit kernel: eth0 (Int switch port: 1) (Logical Port: 1) Link UP 1000 mbps full duplex
+Thu Jan  1 00:00:07 1970 user.info kernel: urngd: v1.0.2 started.
+Thu Jan  1 00:00:08 1970 daemon.notice procd: /etc/rc.d/S12rpcd: /etc/rc.common: line 105: service_data: not found
+Thu Jan  1 00:00:08 1970 daemon.notice procd: /etc/rc.d/S13openssl: Generating engines.cnf
+Thu Jan  1 00:00:08 1970 daemon.notice procd: /etc/rc.d/S13openssl: Generating providers.cnf
+Thu Jan  1 00:00:13 1970 kern.notice kernel: random: nonblocking pool is initialized
+Thu Jan  1 00:00:18 1970 daemon.notice procd: /etc/rc.d/S19dropbear: /etc/rc.common: line 105: service_data: not found
+Thu Jan  1 00:00:18 1970 authpriv.info dropbear[794]: Not backgrounding
+Thu Jan  1 00:00:19 1970 daemon.notice procd: /etc/rc.d/S20network: /etc/rc.common: line 137: procd_add_reload_data_trigger: not found
+Thu Jan  1 00:00:19 1970 daemon.notice procd: /etc/rc.d/S20network: /etc/rc.common: line 105: service_data: not found
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: dummy
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: vrf
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: bonding
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: 8021ad
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: 8021q
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: macvlan
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: veth
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: bridge
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: Network device
+Thu Jan  1 00:00:19 1970 user.notice : Added device handler type: tunnel
+Thu Jan  1 00:00:20 1970 kern.warn kernel: wfd_registerdevice Successfully registered dev wl0.1 ifidx 1 wfd_idx 0
+Thu Jan  1 00:00:20 1970 kern.warn kernel: wfd_registerdevice Successfully registered dev wl0.2 ifidx 2 wfd_idx 0
+Thu Jan  1 00:00:20 1970 daemon.notice procd: /etc/rc.d/S50uhttpd: 4+0 records in
+Thu Jan  1 00:00:20 1970 daemon.notice procd: /etc/rc.d/S50uhttpd: 4+0 records out
+Thu Jan  1 00:00:21 1970 daemon.notice procd: /etc/rc.d/S50uhttpd: -----
+Thu Jan  1 00:00:21 1970 daemon.notice procd: /etc/rc.d/S50uhttpd: /etc/rc.common: line 105: service_data: not found
+Thu Jan  1 00:00:22 1970 daemon.notice procd: /etc/rc.d/S99urandom_seed: /etc/rc.common: line 105: service_data: not found
+Thu Jan  1 00:00:22 1970 daemon.info procd: - init complete -
+Thu Jan  1 00:00:22 1970 daemon.info urandom_seed[1081]: Seed saved (/etc/urandom.seed)
+Thu Jan  1 00:00:23 1970 kern.info kernel: device wl0.1 entered promiscuous mode
+Thu Jan  1 00:00:23 1970 kern.info kernel: device wl1 entered promiscuous mode
+Thu Jan  1 00:00:23 1970 kern.info kernel: br-guest: port 2(wl1) entered forwarding state
+Thu Jan  1 00:00:23 1970 kern.info kernel: br-guest: port 2(wl1) entered forwarding state
+Thu Jan  1 00:00:23 1970 kern.info kernel: br-guest: port 1(wl0.1) entered forwarding state
+Thu Jan  1 00:00:23 1970 kern.info kernel: br-guest: port 1(wl0.1) entered forwarding state
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: Interface 'lan' is enabled
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: Network device 'eth0' link is up
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: Interface 'lan' has link connectivity
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: Interface 'lan' is setting up now
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: lan (1166): udhcpc: started, v1.38.0
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: lan (1166): udhcpc: broadcasting discover
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: lan (1166): udhcpc: broadcasting select for 192.168.5.118, server 192.168.5.1
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: lan (1166): udhcpc: lease of 192.168.5.118 obtained from 192.168.5.1, lease time 86400
+Thu Jan  1 00:00:23 1970 daemon.notice netifd: Interface 'lan' is now up
+Thu Jan  1 00:00:32 1970 auth.info login[1206]: root login on 'ttyS0'
+Thu Jan  1 00:00:38 1970 kern.info kernel: br-guest: port 2(wl1) entered forwarding state
+Thu Jan  1 00:00:38 1970 kern.info kernel: br-guest: port 1(wl0.1) entered forwarding state
+Thu Jan  1 00:34:01 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 00:34:01 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 00:34:01 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 00:35:13 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 00:35:13 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 00:35:13 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:07:20 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:07:20 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:07:20 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:08:46 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:08:46 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:08:46 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:36:06 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:36:06 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:36:06 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:36:31 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:36:31 1970 kern.warn kernel:  Multiap is not enabled
+Thu Jan  1 01:36:31 1970 kern.warn kernel:  Multiap is not enabled
+[exit_code=0]
+
+### COMMAND: boot and startup logs - Wi-Fi FIX logs
+00:00:19 START: automatic radio configuration begins; wired management is not modified
+00:00:19 RADIOS_PRESENT wl0=5GHz-DHD wl1=2.4GHz-WL
+00:00:20 APSTA_READBACK=1
+00:00:20 CREATE_VIF wl0.1 AP
+ifname: wl0.1 bsscfgidx: 1 mac_addr XX:XX:XX:XX:XX:XX
+00:00:20 CREATE_VIF wl0.2 STA
+ifname: wl0.2 bsscfgidx: 2 mac_addr XX:XX:XX:XX:XX:XX
+Chanspec set to 0xe02a
+Setting SSID: "BeMesh-ERO1-5G"
+Setting SSID: "BeMesh-ERO1-24G"
+00:00:22 STA_READY wl0.2: scan/connect is user-controlled in LuCI; no credentials are stored
+00:00:23 GUEST_LAN=192.168.50.1/24 DHCP_POOL=192.168.50.100-199 (DHCP installer runs separately)
+00:00:23 IP_FORWARD=0 (guest isolation; NAT not yet available)
+00:00:23 COMPLETE: automatic AP configuration attempted; check this log and LuCI status for per-interface results
+[exit_code=0]
+
+### COMMAND: boot and startup logs - DHCP FIX logs
+dnsmasq: syntax check OK.
+00:00:31 DHCPV4_DNSMASQ_STARTED on br-guest; leases /tmp/ero1-wifi/dhcp.leases
+[exit_code=0]
+
+================================================================
+### 12 - CONFIGURATION FILE PRESENCE (NAMES / METADATA ONLY)
+================================================================
+
+### COMMAND: selected config file metadata only
+-rw-r--r--    1 root     root           107 Jan  1 00:00 /etc/config/network
+-rw-------    1 root     root          1199 Dec 20  2026 /etc/config/dhcp
+-rw-r--r--    1 root     root          4001 Dec 14  2026 /etc/config/firewall
+-rw-r--r--    1 root     root            87 Jan  1 00:00 /etc/config/system
+-rw-r--r--    1 root     root           106 Dec 14  2026 /etc/inittab
+-rw-r--r--    1 root     root           430 Dec 14  2026 /etc/passwd
+-rw-r--r--    1 root     root           223 Dec 14  2026 /etc/group
+-rw-r--r--    1 root     root           214 Dec 14  2026 /etc/openwrt_release
+[exit_code=0]
+
+### COMMAND: factory directory metadata only (no calibration contents)
+drwxr-sr-x    5 root     root           0 Dec 21  2026 .
+drwxr-sr-x   18 root     root           0 Jan  1 00:00 ..
+drwxr-sr-x    2 root     root           0 Dec 21  2026 bin
+drwxr-sr-x    2 root     root           0 Dec 21  2026 lib
+drwxr-sr-x    3 root     root           0 Dec 21  2026 tests
+[exit_code=0]
+
+### COMMAND: factory binaries metadata only
+drwxr-sr-x    2 root     root           0 Dec 21  2026 .
+drwxr-sr-x    5 root     root           0 Dec 21  2026 ..
+-rwxr-xr-x    1 root     root       25.6K Dec  3  2019 acs_cli
+-rwxr-xr-x    1 root     root      138.2K Dec  3  2019 acsd
+-rwxr-xr-x    1 root     root      925.8K Dec  3  2019 busybox
+-rwxr-xr-x    1 root     root        9.5K Dec  3  2019 dhd_monitor
+-rwxr-xr-x    1 root     root      105.3K Dec  3  2019 dhdctl
+-rwxr-xr-x    1 root     root       45.8K Dec  3  2019 eapd
+-rwxr-xr-x    1 root     root       89.9K Dec  3  2019 nas
+-rwxr-xr-x    1 root     root       13.8K Dec  3  2019 nvram
+-rwxr-xr-x    1 root     root        9.5K Dec  3  2019 wl_server_socket
+-rwxr-xr-x    1 root     root       69.7K Dec  3  2019 wlconf
+-rwxr-xr-x    1 root     root        5.4K Dec  3  2019 wlctl
+-rwxr-xr-x    1 root     root        5.5K Dec  3  2019 wlevt2
+-rwxr-xr-x    1 root     root      153.4K Dec  3  2019 wlmngr2
+[exit_code=0]
+
+### COMMAND: factory firmware directory names only
+--- /etc/wlan
+drwxr-sr-x    3 root     root           0 Dec 21  2026 .
+drwxr-xr-x   28 root     root           0 Jan  1 00:00 ..
+-rwxr-xr-x    1 root     root       10.4K Dec 19  2026 ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt
+drwxr-sr-x    7 root     root           0 Dec 21  2026 dhd
+-rw-r--r--    1 root     root       10.9K Dec  3  2019 kernel_nvram.setting
+-rw-r--r--    1 root     root          89 Dec  3  2019 nvram_params
+--- /etc/wlan/dhd
+drwxr-sr-x    7 root     root           0 Dec 21  2026 .
+drwxr-sr-x    3 root     root           0 Dec 21  2026 ..
+drwxr-sr-x    2 root     root           0 Dec 21  2026 43602a1
+drwxr-sr-x    2 root     root           0 Dec 21  2026 43602a3
+drwxr-sr-x    2 root     root           0 Dec 21  2026 4363c0
+drwxr-sr-x    2 root     root           0 Dec 21  2026 4366c0
+drwxr-sr-x    6 root     root           0 Dec 21  2026 mfg
+-rw-r--r--    1 root     root        1.5K Dec  3  2019 nvram.txt
+--- /factory/lib
+drwxr-sr-x    2 root     root           0 Dec 21  2026 .
+drwxr-sr-x    5 root     root           0 Dec 21  2026 ..
+-rwxr-xr-x    1 root     root      135.3K Dec  3  2019 ld-linux.so.3
+-rwxr-xr-x    1 root     root       17.4K Dec  3  2019 libbcm_boardctl.so
+-rwxr-xr-x    1 root     root        5.3K Dec  3  2019 libbcm_crc.so
+-rwxr-xr-x    1 root     root       70.1K Dec  3  2019 libbcm_flashutil.so
+-rwxr-xr-x    1 root     root        9.3K Dec  3  2019 libbcmmcast.so
+-rwxr-xr-x    1 root     root        9.4K Dec  3  2019 libbridgeutil.so
+-rwxr-xr-x    1 root     root        1.2M Dec  3  2019 libc.so.6
+-rwxr-xr-x    1 root     root      123.6K Dec  3  2019 libcms_cli.so
+-rwxr-xr-x    1 root     root      703.3K Dec  3  2019 libcms_core.so
+-rwxr-xr-x    1 root     root      194.3K Dec  3  2019 libcms_dal.so
+-rwxr-xr-x    1 root     root        9.4K Dec  3  2019 libcms_msg.so
+-rwxr-xr-x    1 root     root       81.6K Dec  3  2019 libcms_qdm.so
+-rwxr-xr-x    1 root     root      142.8K Dec  3  2019 libcms_util.so
+-rwxr-xr-x    1 root     root       29.5K Dec  3  2019 libcrypt.so.1
+-rwxr-xr-x    1 root     root        9.5K Dec  3  2019 libdl.so.2
+-rwxr-xr-x    1 root     root        5.3K Dec  3  2019 libethctl.so
+-rwxr-xr-x    1 root     root       41.4K Dec  3  2019 libethswctl.so
+-rwxr-xr-x    1 root     root      117.7K Dec  3  2019 libgcc_s.so.1
+-rwxr-xr-x    1 root     root      697.5K Dec  3  2019 libm.so.6
+-rwxr-xr-x    1 root     root        5.3K Dec  3  2019 libnanoxml.so
+-rwxr-xr-x    1 root     root        4.0K Dec 21  2026 libnvram-commit-guard.so
+-rwxr-xr-x    1 root     root        4.8K Dec  3  2019 libnvram.so
+-rwxr-xr-x    1 root     root       90.5K Dec  3  2019 libpthread.so.0
+-rwxr-xr-x    1 root     root       33.6K Dec  3  2019 libvlanctl.so
+-rwxrwxr-x    1 root     root       29.5K Dec  3  2019 libwl_server_socket.so
+-rwxr-xr-x    1 root     root       77.7K Dec  3  2019 libwlbcmcrypto.so
+-rwxr-xr-x    1 root     root      112.9K Dec  3  2019 libwlbcmshared.so
+-rwxr-xr-x    1 root     root       30.4K Dec  3  2019 libwlcsm.so
+-rwxr-xr-x    1 root     root       37.6K Dec  3  2019 libwlcsm_dm.so
+-rwxr-xr-x    1 root     root       31.6K Dec  3  2019 libwlcsm_dm_tr181.so
+-rwxrwxr-x    1 root     root      664.9K Dec  3  2019 libwlctl.so
+[exit_code=0]
+
+================================================================
+### 13 - COMMAND AVAILABILITY / DIAGNOSTIC LIMITS
+================================================================
+
+### SHELL: available diagnostic commands
+/sbin/ip
+/sbin/ifconfig
+/usr/sbin/brctl
+bridge: not installed
+/sbin/wlctl
+/usr/sbin/iw
+/usr/sbin/wpa_supplicant
+/usr/sbin/hostapd
+/usr/sbin/dnsmasq
+/usr/sbin/odhcpd
+/bin/ubus
+/sbin/uci
+/sbin/logread
+/bin/dmesg
+/sbin/lsmod
+/sbin/modinfo
+lsusb: not installed
+lspci: not installed
+ethtool: not installed
+httpd: not installed
+/usr/sbin/uhttpd
+/usr/bin/scp
+tftp: not installed
+mii-tool: not installed
+nanddump: not installed
+flash_erase: not installed
+nandwrite: not installed
+mtd: not installed
+ubiattach: not installed
+ubiformat: not installed
+[exit_code=0]
+This report is an inventory and read-only runtime snapshot, not a physical stress test.
+No RAM write test, NAND erase/read scan, radio transmit test, GPIO toggling, USB power test, or NVRAM dump was performed.
+MTD/NAND contents and factory calibration/PA/SROM contents were deliberately NOT read.
+
+================================================================
+### DIAGNOSTIC COMPLETE
+================================================================
+End time reported by device: Thu Jan  1 02:08:07 UTC 1970
+Report path: /tmp/ERO1-FULL-READONLY-DIAGNOSTIC.txt
+root@ERO1-OpenWrt-RAM:~#
