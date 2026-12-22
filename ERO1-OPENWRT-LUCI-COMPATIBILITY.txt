@@ -1,0 +1,146 @@
+===== OPENWRT 25.12.7 COMPATIBILITY AUDIT =====
+Tue Dec 22 21:28:00 EET 2026
+
+===== SOURCE REVISION =====
+9b2171e9c4934faed2e074f9075c26686b55b505
+
+===== LUCI AND WEB COMPONENTS =====
+
+--- PACKAGE: luci ---
+FILE: feeds/luci/collections/luci/Makefile
+12:LUCI_TITLE:=LuCI interface with Uhttpd as Webserver (default)
+14:LUCI_DEPENDS:= \
+
+--- PACKAGE: luci-light ---
+FILE: feeds/luci/collections/luci-light/Makefile
+12:LUCI_TITLE:=LuCI interface with Uhttpd as Webserver (light)
+14:LUCI_DEPENDS:= \
+
+--- PACKAGE: luci-base ---
+FILE: feeds/luci/modules/luci-base/Makefile
+9:PKG_NAME:=luci-base
+15:LUCI_TITLE:=LuCI core runtime
+16:LUCI_DEPENDS:=\
+38:define Package/luci-base/conffiles
+43:define Package/luci-base/postinst
+
+--- PACKAGE: luci-mod-network ---
+FILE: feeds/luci/modules/luci-mod-network/Makefile
+9:LUCI_TITLE:=LuCI Network Administration
+10:LUCI_DEPENDS:=+luci-base +rpcd-mod-iwinfo +luci-lib-uqr
+
+--- PACKAGE: luci-app-firewall ---
+FILE: feeds/luci/applications/luci-app-firewall/Makefile
+9:LUCI_TITLE:=Firewall and port forwarding application
+10:LUCI_DEPENDS:=+luci-base +uci-firewall
+
+--- PACKAGE: luci-app-package-manager ---
+FILE: feeds/luci/applications/luci-app-package-manager/Makefile
+11:LUCI_TITLE:=Package management application
+12:LUCI_DEPENDS:=+luci-base
+
+--- PACKAGE: uhttpd ---
+FILE: package/network/services/uhttpd/Makefile
+7:PKG_NAME:=uhttpd
+8:PKG_RELEASE:=3
+25:define Package/uhttpd/default
+29:  TITLE:=uHTTPd - tiny, single threaded HTTP server
+32:define Package/uhttpd
+34:  DEPENDS:= +USE_GLIBC:libcrypt-compat +libubox +libblobmsg-json +libjson-script +libjson-c
+37:define Package/uhttpd/description
+43:define Package/uhttpd/conffiles
+50:define Package/uhttpd-mod-lua
+53:  DEPENDS:=uhttpd +liblua
+56:define Package/uhttpd-mod-lua/description
+61:define Package/uhttpd-mod-ubus
+64:  DEPENDS:=uhttpd +libubus +libblobmsg-json
+67:define Package/uhttpd-mod-ubus/description
+73:define Package/uhttpd-mod-ucode
+76:  DEPENDS:=uhttpd +libucode
+79:define Package/uhttpd-mod-ucode/description
+88:define Package/uhttpd/install
+
+--- PACKAGE: rpcd ---
+FILE: package/system/rpcd/Makefile
+10:PKG_NAME:=rpcd
+11:PKG_RELEASE:=1
+33:define Package/rpcd/default
+36:  TITLE:=OpenWrt ubus RPC backend server
+37:  DEPENDS:=+libubus +libubox
+40:define Package/rpcd
+45:define Package/rpcd/description
+50:define Package/rpcd/conffiles
+56:define Package/rpcd/install
+
+--- PACKAGE: netifd ---
+FILE: package/network/config/netifd/Makefile
+3:PKG_NAME:=netifd
+4:PKG_RELEASE:=2
+21:define Package/netifd
+24:  DEPENDS:=+libuci +libnl-tiny +libubus +ubus +ubusd +jshn +libubox +libudebug \
+26:  TITLE:=OpenWrt Network Interface Configuration Daemon
+29:define Package/netifd/conffiles
+42:define Package/netifd/install
+
+--- PACKAGE: ubus ---
+FILE: package/system/ubus/Makefile
+3:PKG_NAME:=ubus
+4:PKG_RELEASE:=2
+25:define Package/ubus
+28:  DEPENDS:=+libubus +libblobmsg-json +ubusd
+29:  TITLE:=OpenWrt RPC client utility
+32:define Package/ubusd
+35:  TITLE:=OpenWrt RPC daemon
+36:  DEPENDS:=+libubox +libblobmsg-json
+40:define Package/libubus
+43:  DEPENDS:=+libubox
+44:  ABI_VERSION:=$(PKG_ABI_VERSION)
+45:  TITLE:=OpenWrt RPC client library
+48:define Package/libubus-lua
+51:  DEPENDS:=+libubus +liblua
+52:  TITLE:=Lua binding for the OpenWrt RPC client
+61:define Package/ubus/install
+66:define Package/ubusd/install
+71:define Package/libubus/install
+
+--- PACKAGE: ucode ---
+FILE: package/utils/ucode/Makefile
+10:PKG_NAME:=ucode
+11:PKG_RELEASE:=5
+60:define Package/ucode/default
+64:  TITLE:=Tiny scripting and templating language
+67:define Package/ucode
+69:  DEPENDS:=+libucode
+72:define Package/ucode/description
+78:define Package/libucode
+84:  ABI_VERSION:=$(PKG_ABI_VERSION)
+85:  DEPENDS:=+libjson-c
+88:define Package/libucode/description
+104:  DEPENDS:=+ucode $(3)
+125:define Package/ucode/install
+130:define Package/libucode/install
+
+--- PACKAGE: firewall4 ---
+FILE: package/network/config/firewall4/Makefile
+7:PKG_NAME:=firewall4
+8:PKG_RELEASE:=2
+20:define Package/firewall4
+23:  TITLE:=OpenWrt 4th gen firewall
+24:  DEPENDS:= \
+34:define Package/firewall4/description
+39:define Package/firewall4/conffiles
+44:define Package/firewall4/install
+
+===== PACKAGE METADATA =====
+PASS: tmp/.packageinfo
+PASS: tmp/.targetinfo
+
+===== AVAILABLE TARGET KERNEL DEFINITIONS =====
+KERNEL_PATCHVER := 6.12
+KERNEL_PATCHVER:=6.12
+
+===== ERO1 REFERENCE =====
+Current ERO1 kernel: 4.1.51
+No firmware or router files modified.
+
+===== AUDIT COMPLETE =====
