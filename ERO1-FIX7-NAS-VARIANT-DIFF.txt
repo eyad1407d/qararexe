@@ -1,0 +1,3080 @@
+﻿ERO1 FIX7 — ORIGINAL VS NAS FOREGROUND FIX
+Created: 2026-12-23 04:37:11
+
+========== TEST SCRIPT ==========
+ORIGINAL: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\RUN-WIFI-RADIO-ENABLE-RAM-TEST.sh
+ALTERNATE: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\RUN-WIFI-RADIO-ENABLE-RAM-TEST.sh
+ORIGINAL SHA256: 2523de8238ba09d275d5c71ad7ac596ff8455c2d24b10cde2e829c197ebc6842
+ALTERNATE SHA256: e03a09382af18c2a6e428a8d50b016a54916575d3a6a288cbc63005a8a9dc2c1
+ORIGINAL LINES: 420
+ALTERNATE LINES: 282
+----- ONLY THE DIFFERENCES -----
+=> section 'START OEM WPA AUTHENTICATION SERVICES (EXACT OEM CLI / RAM FOREGROUND)'
+<= section 'REGISTER WL1 WITH OEM EAPD (VOLATILE NVRAM ONLY)'
+=> # A stale PID must never be mistaken for the requested daemon. Check that the
+<= # OEM eapd auto-discovery reads lan_ifname/lan_ifnames. This test has no
+=> # live /proc command line points at the exact staged OEM executable.
+<= # configured LAN bridge, so map the isolated test radio to itself. The
+=> proc_is_oem() {
+<= # values exist only in the running NVRAM store; commit/save APIs stay blocked.
+=>   _pid="$1"; _name="$2"
+<= OLD_LAN_IFNAME=$(run_oem nvram get lan_ifname | tr -d '\r')
+=>   [ -r "/proc/$_pid/cmdline" ] || return 1
+<= OLD_LAN_IFNAMES=$(run_oem nvram get lan_ifnames | tr -d '\r')
+=>   tr '\000' ' ' <"/proc/$_pid/cmdline" 2>/dev/null | grep -Fq "$BASE/bin/$_name"
+<= LAN_MAP_SET=0
+=> }
+<= KEEP_LAN_MAP=0
+=> start_oem_background() {
+<= restore_eapd_lan_map() {
+=>   # The SSH test session remains active while these jobs run; no nohup/setsid
+<=   if [ "$LAN_MAP_SET" = 1 ] && [ "$KEEP_LAN_MAP" != 1 ]; then
+=>   # utility is required. exec preserves the background PID for /proc checks.
+<=     run_oem nvram set "lan_ifname=$OLD_LAN_IFNAME" >/dev/null 2>&1 || true
+=>   cd /
+<=     run_oem nvram set "lan_ifnames=$OLD_LAN_IFNAMES" >/dev/null 2>&1 || true
+=>   exec "$RUN" "$@"
+<=     echo 'EAPD_LAN_MAP_RESTORED=YES (RAM only; original values restored)'
+=> 
+<=   fi
+=> EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+<= trap restore_eapd_lan_map EXIT
+=> NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+<= run_oem nvram set 'lan_ifname=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAME'; exit 33; }
+=> EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+<= LAN_MAP_SET=1
+=> NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+<= run_oem nvram set 'lan_ifnames=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAMES'; exit 33; }
+=> 
+<= LAN_IFNAME_NOW=$(run_oem nvram get lan_ifname | tr -d '\r')
+=> # This OEM eapd binary has no foreground option. The RAM-only interposer
+<= LAN_IFNAMES_NOW=$(run_oem nvram get lan_ifnames | tr -d '\r')
+=> # overrides daemon() to return success without forking; the runner backgrounds
+<= [ "$LAN_IFNAME_NOW" = 'wl1' ] && [ "$LAN_IFNAMES_NOW" = 'wl1' ] || { echo 'FAIL_EAPD_LAN_MAP'; exit 34; }
+=> # the process itself and captures its output.
+<= echo 'EAPD_LAN_IFNAME=wl1'
+=> EAPD_RUNNING=NO
+<= echo 'EAPD_LAN_IFNAMES=wl1'
+=> if [ -s "$EAPD_PIDFILE" ]; then
+<= echo 'EAPD_LAN_MAP_VOLATILE=PASS'
+=>   OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+<= 
+=>   if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+<= section 'START OEM WPA AUTHENTICATION SERVICES (EXACT OEM CLI / RAM FOREGROUND)'
+=> fi
+<= # Ignore hangup before starting RAM test daemons so they remain available
+=> if [ "$EAPD_RUNNING" = NO ]; then
+<= # for the phone association test after the SSH command returns.
+=>   rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+<= trap '' HUP
+=>   start_oem_background eapd >"$EAPD_LOG" 2>&1 </dev/null &
+<= # A stale PID must never be mistaken for the requested daemon. Check that the
+=>   EAPD_LAUNCH_PID=$!
+<= # live /proc command line points at the exact staged OEM executable.
+=>   echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+<= proc_is_oem() {
+=>   echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+<=   _pid="$1"; _name="$2"
+=> fi
+<=   [ -r "/proc/$_pid/cmdline" ] || return 1
+=> EAPD_TRY=0
+<=   # kill -0 also succeeds for zombies; reject Z/X so a dead NAS process
+=> while [ "$EAPD_TRY" -lt 6 ]; do
+<=   # cannot be reported as a live WPA authenticator.
+=>   EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+<=   _state=$(sed 's/^.*) //' "/proc/$_pid/stat" 2>/dev/null | awk '{print $1}')
+=>   if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then EAPD_RUNNING=YES; break; fi
+<=   [ -n "$_state" ] && [ "$_state" != Z ] && [ "$_state" != X ] || return 1
+=>   EAPD_RUNNING=NO
+<=   tr '\000' ' ' <"/proc/$_pid/cmdline" 2>/dev/null | grep -Fq "$BASE/bin/$_name"
+=>   EAPD_TRY=$((EAPD_TRY + 1))
+<= }
+=>   sleep 1
+<= start_oem_background() {
+=> done
+<=   # The SSH test session remains active while these jobs run; no nohup/setsid
+=> if [ "$EAPD_RUNNING" = NO ]; then
+<=   # utility is required. exec preserves the background PID for /proc checks.
+=>   EAPD_EXIT=UNKNOWN
+<=   cd /
+=>   if [ -n "${EAPD_LAUNCH_PID:-}" ]; then wait "$EAPD_LAUNCH_PID" 2>/dev/null; EAPD_EXIT=$?; fi
+<=   exec "$RUN" "$@"
+=>   echo "EAPD_EXIT=$EAPD_EXIT"
+<= }
+=> fi
+<= EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+=> echo "EAPD_PROCESS=$EAPD_RUNNING"
+<= NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+=> # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+<= EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+=> # getopt table. The -F option sets its foreground flag, skipping daemon().
+<= NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+=> # Use the vendor-supported arguments and let this runner own the background
+<= 
+=> # PID; no PID-file option is passed to NAS.
+<= # Remove only daemons launched from this exact temporary payload. This avoids
+=> NAS_RUNNING=NO
+<= # mistaking leftovers from a previous failed test for healthy WPA services.
+=> if [ -s "$NAS_PIDFILE" ]; then
+<= stop_prior_test_daemon() {
+=>   OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+<=   _name="$1"
+=>   if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+<=   for _cmd in /proc/[0-9]*/cmdline; do
+=> fi
+<=     [ -r "$_cmd" ] || continue
+=> if [ "$NAS_RUNNING" = NO ]; then
+<=     _pid=${_cmd#/proc/}; _pid=${_pid%/cmdline}
+=>   rm -f "$NAS_LOG" "$NAS_PIDFILE"
+<=     if tr '\000' ' ' <"$_cmd" 2>/dev/null | grep -Fq "$BASE/bin/$_name"; then
+=>   start_oem_background nas -F -H 34954 -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+<=       kill "$_pid" 2>/dev/null || true
+=>   NAS_LAUNCH_PID=$!
+<=     fi
+=>   echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+<=   done
+=>   echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+<= }
+=> fi
+<= stop_prior_test_daemon eapd
+=> NAS_TRY=0
+<= stop_prior_test_daemon nas
+=> while [ "$NAS_TRY" -lt 6 ]; do
+<= sleep 1
+=>   NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+<= rm -f "$EAPD_PIDFILE" "$NAS_PIDFILE" "$EAPD_LOG" "$NAS_LOG"
+=>   if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then NAS_RUNNING=YES; break; fi
+<= 
+=>   NAS_RUNNING=NO
+<= # This OEM EAPD CLI requires an application selector followed by one or
+=>   NAS_TRY=$((NAS_TRY + 1))
+<= # more wireless interface names: -nas wl1. The previous -nas-only call had
+=>   sleep 1
+<= # no interface to register, so EAPD created no sockets and exited.
+=> done
+<= # The RAM-only interposer keeps daemon() in the runner-owned background job;
+=> if [ "$NAS_RUNNING" = NO ]; then
+<= # the explicit wl1 argument registers the correct Broadcom interface.
+=>   NAS_EXIT=UNKNOWN
+<= EAPD_RUNNING=NO
+=>   if [ -n "${NAS_LAUNCH_PID:-}" ]; then wait "$NAS_LAUNCH_PID" 2>/dev/null; NAS_EXIT=$?; fi
+<= if [ -s "$EAPD_PIDFILE" ]; then
+=>   echo "NAS_EXIT=$NAS_EXIT"
+<=   OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+=> echo "NAS_PROCESS=$NAS_RUNNING"
+<=   if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+=> 
+<= if [ "$EAPD_RUNNING" = NO ]; then
+=> # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+<=   rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+=> # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+<=   start_oem_background eapd -nas wl1 >"$EAPD_LOG" 2>&1 </dev/null &
+=> if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+<=   EAPD_LAUNCH_PID=$!
+=>   run_oem wlctl -i wl1 ap 1
+<=   echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+=>   WL1_AP_MODE_RC=$?
+<=   echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+=>   echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+<= fi
+=>   run_oem wlctl -i wl1 bss up
+<= EAPD_TRY=0
+=>   WL1_BSS_UP_RC=$?
+<= EAPD_PROCESS_FOUND=NO
+=>   echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+<= WL1_IFINDEX=$(cat /sys/class/net/wl1/ifindex 2>/dev/null || echo 0)
+=> else
+<= WL1_PACKET_BEFORE=$(awk -v ix="$WL1_IFINDEX" 'NR>1 && $5==ix {n++} END {print n+0}' /proc/net/packet 2>/dev/null)
+=>   echo 'WL1_BSS_UP_SKIPPED_AUTH_DAEMONS_NOT_READY'
+<= [ -n "$WL1_PACKET_BEFORE" ] || WL1_PACKET_BEFORE=0
+=> fi
+<= WL1_PACKET_SOCKETS=0
+=> sleep 2
+<= while [ "$EAPD_TRY" -lt 10 ]; do
+=> 
+<=   EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+=> section 'FINAL WL1 STATUS'
+<=   if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then
+=> run_oem wlctl -i wl1 revinfo
+<=     EAPD_PROCESS_FOUND=YES
+=> WL1_STATUS=$(run_oem wlctl -i wl1 status)
+<=   fi
+=> printf '%s\n' "$WL1_STATUS"
+<=   WL1_PACKET_SOCKETS=$(awk -v ix="$WL1_IFINDEX" 'NR>1 && $5==ix {n++} END {print n+0}' /proc/net/packet 2>/dev/null)
+=> WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+<=   [ -n "$WL1_PACKET_SOCKETS" ] || WL1_PACKET_SOCKETS=0
+=> echo "WL1_ISUP_VALUE=$WL1_ISUP"
+<=   WL1_PACKET_ADDED=$((WL1_PACKET_SOCKETS - WL1_PACKET_BEFORE))
+=> WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+<=   if [ "$EAPD_PROCESS_FOUND" = YES ] && [ "$WL1_PACKET_ADDED" -ge 1 ]; then EAPD_RUNNING=YES; break; fi
+=> echo "WL1_RADIO_VALUE=$WL1_RADIO"
+<=   EAPD_TRY=$((EAPD_TRY + 1))
+=> WL1_BSS=$(run_oem wlctl -i wl1 bss)
+<=   sleep 1
+=> echo "WL1_BSS_VALUE=$WL1_BSS"
+<= done
+=> WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+<= if [ "$EAPD_RUNNING" != YES ]; then
+=> echo "WL1_BSSID=$WL1_BSSID"
+<=   EAPD_EXIT=STILL_RUNNING_WITHOUT_SOCKET
+=> run_oem wlctl -i wl1 channel
+<=   if [ -n "${EAPD_LAUNCH_PID:-}" ] && ! kill -0 "$EAPD_LAUNCH_PID" 2>/dev/null; then
+=> run_oem wlctl -i wl1 chanspec
+<=     wait "$EAPD_LAUNCH_PID" 2>/dev/null
+=> run_oem wlctl -i wl1 ssid
+<=     EAPD_EXIT=$?
+=> ifconfig wl1 2>&1
+<=   fi
+=> cat /sys/class/net/wl1/operstate 2>/dev/null | sed 's/^/WL1_OPERSTATE=/' || true
+<=   echo "EAPD_EXIT=$EAPD_EXIT"
+=> MAC_AFTER=$(cat /sys/class/net/wl1/address)
+<= fi
+=> echo "WL1_MAC_AFTER=$MAC_AFTER"
+<= echo "WL1_IFINDEX=$WL1_IFINDEX"
+=> [ "$MAC_AFTER" = "$MAC_BEFORE" ] && echo 'WL1_MAC_PRESERVED=PASS' || echo 'WL1_MAC_PRESERVED=FAIL'
+<= echo "WL1_PACKET_SOCKETS_BEFORE_EAPD=$WL1_PACKET_BEFORE"
+=> 
+<= echo "EAPD_WL1_PACKET_SOCKETS=$WL1_PACKET_SOCKETS"
+=> section 'LAN BRIDGE (VOLATILE ATTACH ONLY IF KNOWN BRIDGE EXISTS)'
+<= echo "EAPD_WL1_PACKET_SOCKETS_ADDED=$WL1_PACKET_ADDED"
+=> if [ -d /sys/class/net/br-lan/bridge ]; then
+<= if [ -s "$EAPD_LOG" ] && grep -Eqi 'There is no any sockets|shutdown|failed|fail|error' "$EAPD_LOG"; then
+=>   ip link set dev wl1 master br-lan 2>&1
+<=   echo 'EAPD_LOG_FATAL=YES'
+=>   echo "BRIDGE_ATTACH_RC=$? BRIDGE=br-lan"
+<=   EAPD_RUNNING=NO
+=> elif [ -d /sys/class/net/br0/bridge ]; then
+<= if [ "$WL1_PACKET_ADDED" -lt 1 ]; then
+=>   ip link set dev wl1 master br0 2>&1
+<=   echo 'EAPD_DRIVER_SOCKET=NOT_CONFIRMED'
+=>   echo "BRIDGE_ATTACH_RC=$? BRIDGE=br0"
+<=   EAPD_RUNNING=NO
+=>   echo 'BRIDGE_ATTACH=SKIPPED_NO_KNOWN_LAN_BRIDGE'
+<=   echo 'EAPD_DRIVER_SOCKET=PASS'
+=> section 'SAFETY RESULT'
+<= fi
+=> if grep -h -q 'RAM_GUARD_BLOCKED' "$LOG" "$EAPD_LOG" "$NAS_LOG" 2>/dev/null; then echo 'NVRAM_COMMIT_ATTEMPTS=BLOCKED_BY_INTERPOSER'; else echo 'NVRAM_COMMIT_ATTEMPTS=NONE_OBSERVED'; fi
+<= echo "EAPD_PROCESS=$EAPD_RUNNING"
+=> echo 'PERSISTENT_NVRAM_COMMIT=BLOCKED'
+<= # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+=> echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+<= # getopt table. The -F option sets its foreground flag, skipping daemon().
+=> echo 'MODULE_LOAD_UNLOAD=NONE'
+<= # Use the vendor-supported arguments and let this runner own the background
+=> echo 'REBOOT_OR_CFE=NONE'
+<= # PID; no PID-file option is passed to NAS.
+=> echo 'MAC_REWRITES=NONE'
+<= NAS_RUNNING=NO
+=> echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+<= if [ -s "$NAS_PIDFILE" ]; then
+=> echo 'RADIO_TOUCHED=wl1_ONLY'
+<=   OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+=> if [ "$WL1_ISUP" = 1 ] && [ "$RADIO_ON_RC" -eq 0 ] && [ "$WLCTL_UP_RC" -eq 0 ]; then
+<=   if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+=>   echo 'WL1_DRIVER_UP=PASS'
+<= if [ "$NAS_RUNNING" = NO ] && [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_SOCKETS" -ge 1 ]; then
+=> else
+<=   rm -f "$NAS_LOG" "$NAS_PIDFILE"
+=>   echo 'WL1_DRIVER_UP=NOT_CONFIRMED'
+<=   start_oem_background nas -F -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+=> echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+<=   NAS_LAUNCH_PID=$!
+=> echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+<=   echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+=> if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ] && [ "$WL1_ISUP" = 1 ] && [ "$WL1_BSS" = up ] && [ -n "$WL1_BSSID" ] && [ "$WL1_BSSID" != '00:00:00:00:00:00' ]; then
+<=   echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+=>   echo 'WL1_SECURE_AP_STATE=READY'
+<= NAS_TRY=0
+=> else
+<= NAS_STABLE=0
+=>   echo 'WL1_SECURE_AP_STATE=NOT_CONFIRMED'
+<= NAS_PROCESS_FOUND=NO
+<= NAS_SOCKET_FDS=0
+<= NAS_EAPD_UDP_SOCKET=NO
+<= while [ "$NAS_TRY" -lt 10 ]; do
+<=   NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+<=   if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then
+<=     NAS_PROCESS_FOUND=YES
+<=     # The OEM NAS daemon uses a loopback UDP socket to communicate with EAPD;
+<=     # it does not have to add another PF_PACKET socket on wl1. Verify its own
+<=     # live socket descriptors instead of incorrectly expecting EAPD's raw
+<=     # driver socket count to increase a second time.
+<=     NAS_SOCKET_FDS=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | grep -c 'socket:\[' || true)
+<=     [ -n "$NAS_SOCKET_FDS" ] || NAS_SOCKET_FDS=0
+<=     NAS_SOCKET_INODES=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | sed -n 's/.*socket:\[\([0-9][0-9]*\)\].*/\1/p')
+<=     NAS_EAPD_UDP_SOCKET=NO
+<=     # NAS source opens a PF_INET/SOCK_DGRAM socket bound to 127.0.0.1 for
+<=     # EAPD. Match this PID's socket inode to the loopback UDP table so we do
+<=     # not mistake an unrelated socket descriptor for the EAPD connection.
+<=     for _inode in $NAS_SOCKET_INODES; do
+<=       if awk -v ino="$_inode" 'NR > 1 && $2 ~ /^0100007F:/ && $10 == ino { found = 1 } END { exit(found ? 0 : 1) }' /proc/net/udp 2>/dev/null; then
+<=         NAS_EAPD_UDP_SOCKET=YES
+<=         break
+<=       fi
+<=     done
+<=     if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+<=       echo 'NAS_LOG_FATAL=YES'
+<=       NAS_RUNNING=NO
+<=       break
+<=     fi
+<=     if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then
+<=       NAS_STABLE=$((NAS_STABLE + 1))
+<=       if [ "$NAS_STABLE" -ge 3 ]; then NAS_RUNNING=YES; break; fi
+<=     else
+<=       NAS_STABLE=0
+<=     fi
+<=   else
+<=     NAS_STABLE=0
+<=   fi
+<=   NAS_TRY=$((NAS_TRY + 1))
+<=   sleep 1
+<= done
+<= if [ "$NAS_RUNNING" != YES ]; then
+<=   NAS_EXIT=STILL_RUNNING_WITHOUT_EAPD_SOCKET
+<=   if [ -n "${NAS_LAUNCH_PID:-}" ] && ! kill -0 "$NAS_LAUNCH_PID" 2>/dev/null; then
+<=     wait "$NAS_LAUNCH_PID" 2>/dev/null
+<=     NAS_EXIT=$?
+<=   fi
+<=   echo "NAS_EXIT=$NAS_EXIT"
+<=   if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+<=     echo 'NAS_LOG_FATAL=YES'
+<=   fi
+<= fi
+<= echo "NAS_SOCKET_FDS=$NAS_SOCKET_FDS"
+<= echo "NAS_EAPD_UDP_SOCKET=$NAS_EAPD_UDP_SOCKET"
+<= if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then echo 'NAS_EAPD_UDP_SOCKET_CHECK=PASS'; else echo 'NAS_EAPD_UDP_SOCKET_CHECK=NOT_CONFIRMED'; fi
+<= echo "NAS_PROCESS=$NAS_RUNNING"
+<= 
+<= # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+<= # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+<= if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+<=   run_oem wlctl -i wl1 ap 1
+<=   WL1_AP_MODE_RC=$?
+<=   echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+<=   run_oem wlctl -i wl1 bss up
+<=   WL1_BSS_UP_RC=$?
+<=   echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+<= else
+<=   echo 'WL1_BSS_UP_SKIPPED_AUTH_DAEMONS_NOT_READY'
+<= fi
+<= sleep 2
+<= 
+<= section 'FINAL WL1 STATUS'
+<= run_oem wlctl -i wl1 revinfo
+<= WL1_STATUS=$(run_oem wlctl -i wl1 status)
+<= printf '%s\n' "$WL1_STATUS"
+<= WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+<= echo "WL1_ISUP_VALUE=$WL1_ISUP"
+<= WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+<= echo "WL1_RADIO_VALUE=$WL1_RADIO"
+<= WL1_AP_VALUE=$(run_oem wlctl -i wl1 ap | tr -d '\r')
+<= echo "WL1_AP_VALUE=$WL1_AP_VALUE"
+<= WL1_BSS=$(run_oem wlctl -i wl1 bss)
+<= echo "WL1_BSS_VALUE=$WL1_BSS"
+<= WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+<= echo "WL1_BSSID=$WL1_BSSID"
+<= run_oem wlctl -i wl1 channel
+<= run_oem wlctl -i wl1 chanspec
+<= run_oem wlctl -i wl1 ssid
+<= ifconfig wl1 2>&1
+<= cat /sys/class/net/wl1/operstate 2>/dev/null | sed 's/^/WL1_OPERSTATE=/' || true
+<= MAC_AFTER=$(cat /sys/class/net/wl1/address)
+<= echo "WL1_MAC_AFTER=$MAC_AFTER"
+<= [ "$MAC_AFTER" = "$MAC_BEFORE" ] && echo 'WL1_MAC_PRESERVED=PASS' || echo 'WL1_MAC_PRESERVED=FAIL'
+<= 
+<= section 'LAN BRIDGE (VOLATILE ATTACH ONLY IF KNOWN BRIDGE EXISTS)'
+<= if [ -d /sys/class/net/br-lan/bridge ]; then
+<=   ip link set dev wl1 master br-lan 2>&1
+<=   echo "BRIDGE_ATTACH_RC=$? BRIDGE=br-lan"
+<= elif [ -d /sys/class/net/br0/bridge ]; then
+<=   ip link set dev wl1 master br0 2>&1
+<=   echo "BRIDGE_ATTACH_RC=$? BRIDGE=br0"
+<= else
+<=   echo 'BRIDGE_ATTACH=SKIPPED_NO_KNOWN_LAN_BRIDGE'
+<= fi
+<= 
+<= section 'SAFETY RESULT'
+<= if grep -h -q 'RAM_GUARD_BLOCKED' "$LOG" "$EAPD_LOG" "$NAS_LOG" 2>/dev/null; then echo 'NVRAM_COMMIT_ATTEMPTS=BLOCKED_BY_INTERPOSER'; else echo 'NVRAM_COMMIT_ATTEMPTS=NONE_OBSERVED'; fi
+<= echo 'PERSISTENT_NVRAM_COMMIT=BLOCKED'
+<= echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+<= echo 'MODULE_LOAD_UNLOAD=NONE'
+<= echo 'REBOOT_OR_CFE=NONE'
+<= echo 'MAC_REWRITES=NONE'
+<= echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+<= echo 'RADIO_TOUCHED=wl1_ONLY'
+<= if [ "$WL1_ISUP" = 1 ] && [ "$RADIO_ON_RC" -eq 0 ] && [ "$WLCTL_UP_RC" -eq 0 ]; then
+<=   echo 'WL1_DRIVER_UP=PASS'
+<= else
+<=   echo 'WL1_DRIVER_UP=NOT_CONFIRMED'
+<= fi
+<= echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+<= echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+<= SECURE_AP_READY=NO
+<= if [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_ADDED" -ge 1 ] && [ "$NAS_RUNNING" = YES ] && [ "$NAS_EAPD_UDP_SOCKET" = YES ] && [ "${NAS_LOG_FATAL:-NO}" != YES ] && [ "$WL1_ISUP" = 1 ] && [ "$WL1_AP_VALUE" = 1 ] && [ "$WL1_BSS" = up ] && [ -n "$WL1_BSSID" ] && [ "$WL1_BSSID" != '00:00:00:00:00:00' ]; then
+<=   SECURE_AP_READY=YES
+<=   KEEP_LAN_MAP=1
+<=   echo 'WL1_SECURE_AP_STATE=READY'
+<=   echo 'EAPD_LAN_MAP_RETAINED=YES (RAM only, required for active EAPD mapping)'
+<= else
+<=   echo 'WL1_SECURE_AP_STATE=NOT_CONFIRMED'
+<=   # Do not leave partially initialized authentication services behind after
+<=   # a failed test. Only stop the two daemons launched from this exact payload.
+<=   for _pfile in "$EAPD_PIDFILE" "$NAS_PIDFILE"; do
+<=     _p=$(cat "$_pfile" 2>/dev/null | tr -cd '0-9')
+<=     if [ -n "$_p" ] && [ -r "/proc/$_p/cmdline" ]; then
+<=       tr '\000' ' ' <"/proc/$_p/cmdline" 2>/dev/null | grep -Fq "$BASE/bin/" && kill "$_p" 2>/dev/null || true
+<=     fi
+<=   done
+<=   echo 'TEST_AUTH_DAEMONS_STOPPED_AFTER_FAILED_TEST=YES'
+<= fi
+----- IMPORTANT OPERATIONS IN BOTH VERSIONS -----
+FILE: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\RUN-WIFI-RADIO-ENABLE-RAM-TEST.sh
+LINE 3
+  #!/bin/sh
+  # Be Mesh ERO1 FIX7 - volatile calibrated 2.4 GHz WPA2 AP test.
+> # Only wl1 is touched. No modules, reboot, CFE, NAND, MTD, UBI or persistent NVRAM.
+  set -u
+  BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+LINE 5
+  # Only wl1 is touched. No modules, reboot, CFE, NAND, MTD, UBI or persistent NVRAM.
+  set -u
+> BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+  LOG=/tmp/ERO1-FIX7-WIFI-RADIO-ENABLE-RESULT-20261221.txt
+  RUN="$BASE/run-oem.sh"
+LINE 6
+  set -u
+  BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+> LOG=/tmp/ERO1-FIX7-WIFI-RADIO-ENABLE-RESULT-20261221.txt
+  RUN="$BASE/run-oem.sh"
+  CAL="$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt"
+LINE 8
+  LOG=/tmp/ERO1-FIX7-WIFI-RADIO-ENABLE-RESULT-20261221.txt
+  RUN="$BASE/run-oem.sh"
+> CAL="$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt"
+  TEST_SSID=ERO1-RAM-TEST-2G
+  TEST_PSK='ERO1-RAM-TEST-2026!'
+LINE 11
+  TEST_SSID=ERO1-RAM-TEST-2G
+  TEST_PSK='ERO1-RAM-TEST-2026!'
+> GUARD="$BASE/lib/libnvram-commit-guard.so"
+  
+  : >"$LOG"
+LINE 31
+  echo "CALIBRATION_SHA256=$CAL_SHA"
+  echo 'CALIBRATION_HAS_MAC_ENTRIES=NO'
+> echo 'PERSISTENT_NVRAM_GUARD=ARM_SHARED_OBJECT_LOADED_BY_RUNNER'
+  echo 'TARGET_RADIO=wl1 ONLY'
+  for m in wlcsm dhd wl wlemf wfd; do grep -q "^$m " /proc/modules 2>/dev/null && echo "$m=LOADED" || { echo "$m=NOT_LOADED"; exit 17; }; done
+LINE 32
+  echo 'CALIBRATION_HAS_MAC_ENTRIES=NO'
+  echo 'PERSISTENT_NVRAM_GUARD=ARM_SHARED_OBJECT_LOADED_BY_RUNNER'
+> echo 'TARGET_RADIO=wl1 ONLY'
+  for m in wlcsm dhd wl wlemf wfd; do grep -q "^$m " /proc/modules 2>/dev/null && echo "$m=LOADED" || { echo "$m=NOT_LOADED"; exit 17; }; done
+  [ -d /sys/class/net/wl1 ] || { echo 'FAIL_WL1_MISSING'; exit 18; }
+LINE 39
+  
+  section 'ERO1 BOARD IDENTITY CHECK'
+> BT=$(run_oem nvram get boardtype | tr -d '\r')
+  BN=$(run_oem nvram get boardnum | tr -d '\r')
+  BR=$(run_oem nvram get boardrev | tr -d '\r')
+LINE 40
+  section 'ERO1 BOARD IDENTITY CHECK'
+  BT=$(run_oem nvram get boardtype | tr -d '\r')
+> BN=$(run_oem nvram get boardnum | tr -d '\r')
+  BR=$(run_oem nvram get boardrev | tr -d '\r')
+  echo "BOARDTYPE_BEFORE=$BT"
+LINE 41
+  BT=$(run_oem nvram get boardtype | tr -d '\r')
+  BN=$(run_oem nvram get boardnum | tr -d '\r')
+> BR=$(run_oem nvram get boardrev | tr -d '\r')
+  echo "BOARDTYPE_BEFORE=$BT"
+  echo "BOARDNUM_BEFORE=$BN"
+LINE 46
+  echo "BOARDREV_BEFORE=$BR"
+  [ "$BT" = '0x07e9' ] && [ "$BN" = '1105' ] && [ "$BR" = '0x1206' ] || { echo 'FAIL_ERO1_BOARD_IDENTITY'; exit 19; }
+> REV=$(run_oem wlctl -i wl1 revinfo)
+  printf '%s\n' "$REV"
+  printf '%s\n' "$REV" | grep -qi 'deviceid 0x43c7' || { echo 'FAIL_WL1_NOT_MATCHING_ERO1_RADIO'; exit 20; }
+LINE 48
+  REV=$(run_oem wlctl -i wl1 revinfo)
+  printf '%s\n' "$REV"
+> printf '%s\n' "$REV" | grep -qi 'deviceid 0x43c7' || { echo 'FAIL_WL1_NOT_MATCHING_ERO1_RADIO'; exit 20; }
+  printf '%s\n' "$REV" | grep -qi 'boardid 0x7e9' || { echo 'FAIL_WL1_BOARDID_MISMATCH'; exit 21; }
+  echo 'ERO1_WL1_IDENTITY=PASS'
+LINE 52
+  echo 'ERO1_WL1_IDENTITY=PASS'
+  
+> section 'APPLY ORIGINAL OEM KERNEL NVRAM CALIBRATION IN VOLATILE MEMORY'
+  echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+  run_oem nvram kernelset "$CAL"
+LINE 53
+  
+  section 'APPLY ORIGINAL OEM KERNEL NVRAM CALIBRATION IN VOLATILE MEMORY'
+> echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+  run_oem nvram kernelset "$CAL"
+  KERNELSET_RC=$?
+LINE 54
+  section 'APPLY ORIGINAL OEM KERNEL NVRAM CALIBRATION IN VOLATILE MEMORY'
+  echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+> run_oem nvram kernelset "$CAL"
+  KERNELSET_RC=$?
+  echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+LINE 55
+  echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+  run_oem nvram kernelset "$CAL"
+> KERNELSET_RC=$?
+  echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+  [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+LINE 56
+  run_oem nvram kernelset "$CAL"
+  KERNELSET_RC=$?
+> echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+  [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+LINE 57
+  KERNELSET_RC=$?
+  echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+> [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+    value=$(run_oem nvram get "$key" | tr -d '\r')
+LINE 59
+  [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+>   value=$(run_oem nvram get "$key" | tr -d '\r')
+    [ -n "$value" ] || { echo "FAIL_KERNELSET_VALUE_EMPTY=$key"; exit 23; }
+    case "$key" in
+LINE 60
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+    value=$(run_oem nvram get "$key" | tr -d '\r')
+>   [ -n "$value" ] || { echo "FAIL_KERNELSET_VALUE_EMPTY=$key"; exit 23; }
+    case "$key" in
+      boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+LINE 62
+    [ -n "$value" ] || { echo "FAIL_KERNELSET_VALUE_EMPTY=$key"; exit 23; }
+    case "$key" in
+>     boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+      boardnum) [ "$value" = '1105' ] || { echo 'FAIL_KERNELSET_BOARDNUM'; exit 25; } ;;
+      boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+LINE 63
+    case "$key" in
+      boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+>     boardnum) [ "$value" = '1105' ] || { echo 'FAIL_KERNELSET_BOARDNUM'; exit 25; } ;;
+      boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+      sb/1/devid)
+LINE 64
+      boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+      boardnum) [ "$value" = '1105' ] || { echo 'FAIL_KERNELSET_BOARDNUM'; exit 25; } ;;
+>     boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+      sb/1/devid)
+        # NVRAM reports the valid value as 0x43C7 (lowercase x).
+LINE 66
+      boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+      sb/1/devid)
+>       # NVRAM reports the valid value as 0x43C7 (lowercase x).
+        # Normalize hexadecimal A-F only; do not uppercase the x prefix.
+        value_norm=$(printf '%s' "$value" | tr 'A-F' 'a-f')
+LINE 69
+        # Normalize hexadecimal A-F only; do not uppercase the x prefix.
+        value_norm=$(printf '%s' "$value" | tr 'A-F' 'a-f')
+>       [ "$value_norm" = '0x43c7' ] || { echo "FAIL_KERNELSET_SB1_DEVID=$value"; exit 27; }
+        echo "SB1_DEVID_MATCH=$value_norm"
+        ;;
+LINE 76
+  done
+  echo 'FACTORY_CALIBRATION_RUNTIME_LOAD=PASS'
+> MAC_AFTER_KERNELSET=$(cat /sys/class/net/wl1/address)
+  [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+  echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+LINE 77
+  echo 'FACTORY_CALIBRATION_RUNTIME_LOAD=PASS'
+  MAC_AFTER_KERNELSET=$(cat /sys/class/net/wl1/address)
+> [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+  echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+  # The 405-entry calibration subset intentionally excludes radio MAC entries
+LINE 78
+  MAC_AFTER_KERNELSET=$(cat /sys/class/net/wl1/address)
+  [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+> echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+  # The 405-entry calibration subset intentionally excludes radio MAC entries
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+LINE 79
+  [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+  echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+> # The 405-entry calibration subset intentionally excludes radio MAC entries
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+  run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+LINE 81
+  # The 405-entry calibration subset intentionally excludes radio MAC entries
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+> run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+  run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+  CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+LINE 82
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+  run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+> run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+  CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+  REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+LINE 83
+  run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+  run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+> CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+  REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+  [ "$CCODE" = 'US' ] && [ "$REGREV" = '0' ] || { echo 'FAIL_FACTORY_REGULATORY_PROFILE'; exit 29; }
+LINE 84
+  run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+  CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+> REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+  [ "$CCODE" = 'US' ] && [ "$REGREV" = '0' ] || { echo 'FAIL_FACTORY_REGULATORY_PROFILE'; exit 29; }
+  echo 'WL1_FACTORY_REGULATORY_PROFILE=US/0 (from original factory kernel_nvram.setting)'
+LINE 86
+  REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+  [ "$CCODE" = 'US' ] && [ "$REGREV" = '0' ] || { echo 'FAIL_FACTORY_REGULATORY_PROFILE'; exit 29; }
+> echo 'WL1_FACTORY_REGULATORY_PROFILE=US/0 (from original factory kernel_nvram.setting)'
+  
+  section 'CREATE TEMPORARY WPA2 TEST PROFILE IN RAM ONLY'
+LINE 89
+  
+  section 'CREATE TEMPORARY WPA2 TEST PROFILE IN RAM ONLY'
+> run_oem nvram set 'wl1_bss_enabled=1' || exit 30
+  run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+LINE 90
+  section 'CREATE TEMPORARY WPA2 TEST PROFILE IN RAM ONLY'
+  run_oem nvram set 'wl1_bss_enabled=1' || exit 30
+> run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+LINE 91
+  run_oem nvram set 'wl1_bss_enabled=1' || exit 30
+  run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+> run_oem nvram set 'wl1_wsec=4' || exit 30
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+LINE 92
+  run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+> run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+LINE 93
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+> run_oem nvram set 'wl1_akm=psk2' || exit 30
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+LINE 94
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+> run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+  run_oem nvram set 'wl1_auth=0' || exit 30
+LINE 95
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+> run_oem nvram set 'wl1_crypto=aes' || exit 30
+  run_oem nvram set 'wl1_auth=0' || exit 30
+  run_oem nvram set 'wl1_channel=6' || exit 30
+LINE 96
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+> run_oem nvram set 'wl1_auth=0' || exit 30
+  run_oem nvram set 'wl1_channel=6' || exit 30
+  run_oem nvram set 'wl1_radio=1' || exit 30
+LINE 97
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+  run_oem nvram set 'wl1_auth=0' || exit 30
+> run_oem nvram set 'wl1_channel=6' || exit 30
+  run_oem nvram set 'wl1_radio=1' || exit 30
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+LINE 98
+  run_oem nvram set 'wl1_auth=0' || exit 30
+  run_oem nvram set 'wl1_channel=6' || exit 30
+> run_oem nvram set 'wl1_radio=1' || exit 30
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+  run_oem nvram set 'wl1_closed=0' || exit 30
+LINE 99
+  run_oem nvram set 'wl1_channel=6' || exit 30
+  run_oem nvram set 'wl1_radio=1' || exit 30
+> run_oem nvram set 'wl1_mode=ap' || exit 30
+  run_oem nvram set 'wl1_closed=0' || exit 30
+  run_oem nvram set 'wl1_ap=1' || exit 30
+LINE 100
+  run_oem nvram set 'wl1_radio=1' || exit 30
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+> run_oem nvram set 'wl1_closed=0' || exit 30
+  run_oem nvram set 'wl1_ap=1' || exit 30
+  run_oem nvram set 'wl1_infra=1' || exit 30
+LINE 101
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+  run_oem nvram set 'wl1_closed=0' || exit 30
+> run_oem nvram set 'wl1_ap=1' || exit 30
+  run_oem nvram set 'wl1_infra=1' || exit 30
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+LINE 102
+  run_oem nvram set 'wl1_closed=0' || exit 30
+  run_oem nvram set 'wl1_ap=1' || exit 30
+> run_oem nvram set 'wl1_infra=1' || exit 30
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+  run_oem nvram set 'wl1_wme=on' || exit 30
+LINE 103
+  run_oem nvram set 'wl1_ap=1' || exit 30
+  run_oem nvram set 'wl1_infra=1' || exit 30
+> run_oem nvram set 'wl1_ifname=wl1' || exit 30
+  run_oem nvram set 'wl1_wme=on' || exit 30
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+LINE 104
+  run_oem nvram set 'wl1_infra=1' || exit 30
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+> run_oem nvram set 'wl1_wme=on' || exit 30
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+LINE 105
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+  run_oem nvram set 'wl1_wme=on' || exit 30
+> BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+LINE 106
+  run_oem nvram set 'wl1_wme=on' || exit 30
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+> SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+LINE 107
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+> WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+LINE 108
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+> WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+  PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+LINE 109
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+> AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+  PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+  [ "$BSS" = 1 ] && [ "$SSID" = "$TEST_SSID" ] && [ "$WSEC" = 4 ] && [ "$WPA" = '0x80' ] && [ "$AKM" = 'psk2' ] && [ "${#PSK}" -ge 8 ] && [ "$PSK" = "$TEST_PSK" ] || { echo 'FAIL_TEMPORARY_WPA2_PROFILE_VALIDATION'; exit 31; }
+LINE 110
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+> PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+  [ "$BSS" = 1 ] && [ "$SSID" = "$TEST_SSID" ] && [ "$WSEC" = 4 ] && [ "$WPA" = '0x80' ] && [ "$AKM" = 'psk2' ] && [ "${#PSK}" -ge 8 ] && [ "$PSK" = "$TEST_PSK" ] || { echo 'FAIL_TEMPORARY_WPA2_PROFILE_VALIDATION'; exit 31; }
+  unset PSK
+LINE 111
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+  PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+> [ "$BSS" = 1 ] && [ "$SSID" = "$TEST_SSID" ] && [ "$WSEC" = 4 ] && [ "$WPA" = '0x80' ] && [ "$AKM" = 'psk2' ] && [ "${#PSK}" -ge 8 ] && [ "$PSK" = "$TEST_PSK" ] || { echo 'FAIL_TEMPORARY_WPA2_PROFILE_VALIDATION'; exit 31; }
+  unset PSK
+  printf 'TEMP_SSID=%s\nTEMP_SECURITY=WPA2-PSK-AES\nTEMP_PSK_PRESENT=YES (value not written to report)\n' "$TEST_SSID"
+LINE 115
+  printf 'TEMP_SSID=%s\nTEMP_SECURITY=WPA2-PSK-AES\nTEMP_PSK_PRESENT=YES (value not written to report)\n' "$TEST_SSID"
+  
+> section 'ENABLE WL1 WITH COMMIT GUARD ACTIVE'
+  echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+  run_oem wlconf wl1 up
+LINE 116
+  
+  section 'ENABLE WL1 WITH COMMIT GUARD ACTIVE'
+> echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+  run_oem wlconf wl1 up
+  WLCONF_RC=$?
+LINE 117
+  section 'ENABLE WL1 WITH COMMIT GUARD ACTIVE'
+  echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+> run_oem wlconf wl1 up
+  WLCONF_RC=$?
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+LINE 118
+  echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+  run_oem wlconf wl1 up
+> WLCONF_RC=$?
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+LINE 119
+  run_oem wlconf wl1 up
+  WLCONF_RC=$?
+> echo "WLCONF_UP_EXIT=$WLCONF_RC"
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+  run_oem wlctl -i wl1 radio on
+LINE 120
+  WLCONF_RC=$?
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+> [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+  run_oem wlctl -i wl1 radio on
+  RADIO_ON_RC=$?
+LINE 121
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+> run_oem wlctl -i wl1 radio on
+  RADIO_ON_RC=$?
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+LINE 122
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+  run_oem wlctl -i wl1 radio on
+> RADIO_ON_RC=$?
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+  run_oem wlctl -i wl1 up
+LINE 123
+  run_oem wlctl -i wl1 radio on
+  RADIO_ON_RC=$?
+> echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+  run_oem wlctl -i wl1 up
+  WLCTL_UP_RC=$?
+LINE 124
+  RADIO_ON_RC=$?
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+> run_oem wlctl -i wl1 up
+  WLCTL_UP_RC=$?
+  echo "WL1_WLCTL_UP_EXIT=$WLCTL_UP_RC"
+LINE 125
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+  run_oem wlctl -i wl1 up
+> WLCTL_UP_RC=$?
+  echo "WL1_WLCTL_UP_EXIT=$WLCTL_UP_RC"
+  ifconfig wl1 up 2>&1
+LINE 126
+  run_oem wlctl -i wl1 up
+  WLCTL_UP_RC=$?
+> echo "WL1_WLCTL_UP_EXIT=$WLCTL_UP_RC"
+  ifconfig wl1 up 2>&1
+  IFCONFIG_UP_RC=$?
+LINE 131
+  echo "WL1_IFCONFIG_UP_EXIT=$IFCONFIG_UP_RC"
+  
+> section 'REGISTER WL1 WITH OEM EAPD (VOLATILE NVRAM ONLY)'
+  # OEM eapd auto-discovery reads lan_ifname/lan_ifnames. This test has no
+  # configured LAN bridge, so map the isolated test radio to itself. The
+LINE 132
+  
+  section 'REGISTER WL1 WITH OEM EAPD (VOLATILE NVRAM ONLY)'
+> # OEM eapd auto-discovery reads lan_ifname/lan_ifnames. This test has no
+  # configured LAN bridge, so map the isolated test radio to itself. The
+  # values exist only in the running NVRAM store; commit/save APIs stay blocked.
+LINE 133
+  section 'REGISTER WL1 WITH OEM EAPD (VOLATILE NVRAM ONLY)'
+  # OEM eapd auto-discovery reads lan_ifname/lan_ifnames. This test has no
+> # configured LAN bridge, so map the isolated test radio to itself. The
+  # values exist only in the running NVRAM store; commit/save APIs stay blocked.
+  OLD_LAN_IFNAME=$(run_oem nvram get lan_ifname | tr -d '\r')
+LINE 134
+  # OEM eapd auto-discovery reads lan_ifname/lan_ifnames. This test has no
+  # configured LAN bridge, so map the isolated test radio to itself. The
+> # values exist only in the running NVRAM store; commit/save APIs stay blocked.
+  OLD_LAN_IFNAME=$(run_oem nvram get lan_ifname | tr -d '\r')
+  OLD_LAN_IFNAMES=$(run_oem nvram get lan_ifnames | tr -d '\r')
+LINE 135
+  # configured LAN bridge, so map the isolated test radio to itself. The
+  # values exist only in the running NVRAM store; commit/save APIs stay blocked.
+> OLD_LAN_IFNAME=$(run_oem nvram get lan_ifname | tr -d '\r')
+  OLD_LAN_IFNAMES=$(run_oem nvram get lan_ifnames | tr -d '\r')
+  LAN_MAP_SET=0
+LINE 136
+  # values exist only in the running NVRAM store; commit/save APIs stay blocked.
+  OLD_LAN_IFNAME=$(run_oem nvram get lan_ifname | tr -d '\r')
+> OLD_LAN_IFNAMES=$(run_oem nvram get lan_ifnames | tr -d '\r')
+  LAN_MAP_SET=0
+  KEEP_LAN_MAP=0
+LINE 139
+  LAN_MAP_SET=0
+  KEEP_LAN_MAP=0
+> restore_eapd_lan_map() {
+    if [ "$LAN_MAP_SET" = 1 ] && [ "$KEEP_LAN_MAP" != 1 ]; then
+      run_oem nvram set "lan_ifname=$OLD_LAN_IFNAME" >/dev/null 2>&1 || true
+LINE 141
+  restore_eapd_lan_map() {
+    if [ "$LAN_MAP_SET" = 1 ] && [ "$KEEP_LAN_MAP" != 1 ]; then
+>     run_oem nvram set "lan_ifname=$OLD_LAN_IFNAME" >/dev/null 2>&1 || true
+      run_oem nvram set "lan_ifnames=$OLD_LAN_IFNAMES" >/dev/null 2>&1 || true
+      echo 'EAPD_LAN_MAP_RESTORED=YES (RAM only; original values restored)'
+LINE 142
+    if [ "$LAN_MAP_SET" = 1 ] && [ "$KEEP_LAN_MAP" != 1 ]; then
+      run_oem nvram set "lan_ifname=$OLD_LAN_IFNAME" >/dev/null 2>&1 || true
+>     run_oem nvram set "lan_ifnames=$OLD_LAN_IFNAMES" >/dev/null 2>&1 || true
+      echo 'EAPD_LAN_MAP_RESTORED=YES (RAM only; original values restored)'
+    fi
+LINE 143
+      run_oem nvram set "lan_ifname=$OLD_LAN_IFNAME" >/dev/null 2>&1 || true
+      run_oem nvram set "lan_ifnames=$OLD_LAN_IFNAMES" >/dev/null 2>&1 || true
+>     echo 'EAPD_LAN_MAP_RESTORED=YES (RAM only; original values restored)'
+    fi
+  }
+LINE 146
+    fi
+  }
+> trap restore_eapd_lan_map EXIT
+  run_oem nvram set 'lan_ifname=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAME'; exit 33; }
+  LAN_MAP_SET=1
+LINE 147
+  }
+  trap restore_eapd_lan_map EXIT
+> run_oem nvram set 'lan_ifname=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAME'; exit 33; }
+  LAN_MAP_SET=1
+  run_oem nvram set 'lan_ifnames=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAMES'; exit 33; }
+LINE 149
+  run_oem nvram set 'lan_ifname=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAME'; exit 33; }
+  LAN_MAP_SET=1
+> run_oem nvram set 'lan_ifnames=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAMES'; exit 33; }
+  LAN_IFNAME_NOW=$(run_oem nvram get lan_ifname | tr -d '\r')
+  LAN_IFNAMES_NOW=$(run_oem nvram get lan_ifnames | tr -d '\r')
+LINE 150
+  LAN_MAP_SET=1
+  run_oem nvram set 'lan_ifnames=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAMES'; exit 33; }
+> LAN_IFNAME_NOW=$(run_oem nvram get lan_ifname | tr -d '\r')
+  LAN_IFNAMES_NOW=$(run_oem nvram get lan_ifnames | tr -d '\r')
+  [ "$LAN_IFNAME_NOW" = 'wl1' ] && [ "$LAN_IFNAMES_NOW" = 'wl1' ] || { echo 'FAIL_EAPD_LAN_MAP'; exit 34; }
+LINE 151
+  run_oem nvram set 'lan_ifnames=wl1' || { echo 'FAIL_SET_EAPD_LAN_IFNAMES'; exit 33; }
+  LAN_IFNAME_NOW=$(run_oem nvram get lan_ifname | tr -d '\r')
+> LAN_IFNAMES_NOW=$(run_oem nvram get lan_ifnames | tr -d '\r')
+  [ "$LAN_IFNAME_NOW" = 'wl1' ] && [ "$LAN_IFNAMES_NOW" = 'wl1' ] || { echo 'FAIL_EAPD_LAN_MAP'; exit 34; }
+  echo 'EAPD_LAN_IFNAME=wl1'
+LINE 152
+  LAN_IFNAME_NOW=$(run_oem nvram get lan_ifname | tr -d '\r')
+  LAN_IFNAMES_NOW=$(run_oem nvram get lan_ifnames | tr -d '\r')
+> [ "$LAN_IFNAME_NOW" = 'wl1' ] && [ "$LAN_IFNAMES_NOW" = 'wl1' ] || { echo 'FAIL_EAPD_LAN_MAP'; exit 34; }
+  echo 'EAPD_LAN_IFNAME=wl1'
+  echo 'EAPD_LAN_IFNAMES=wl1'
+LINE 153
+  LAN_IFNAMES_NOW=$(run_oem nvram get lan_ifnames | tr -d '\r')
+  [ "$LAN_IFNAME_NOW" = 'wl1' ] && [ "$LAN_IFNAMES_NOW" = 'wl1' ] || { echo 'FAIL_EAPD_LAN_MAP'; exit 34; }
+> echo 'EAPD_LAN_IFNAME=wl1'
+  echo 'EAPD_LAN_IFNAMES=wl1'
+  echo 'EAPD_LAN_MAP_VOLATILE=PASS'
+LINE 154
+  [ "$LAN_IFNAME_NOW" = 'wl1' ] && [ "$LAN_IFNAMES_NOW" = 'wl1' ] || { echo 'FAIL_EAPD_LAN_MAP'; exit 34; }
+  echo 'EAPD_LAN_IFNAME=wl1'
+> echo 'EAPD_LAN_IFNAMES=wl1'
+  echo 'EAPD_LAN_MAP_VOLATILE=PASS'
+  
+LINE 155
+  echo 'EAPD_LAN_IFNAME=wl1'
+  echo 'EAPD_LAN_IFNAMES=wl1'
+> echo 'EAPD_LAN_MAP_VOLATILE=PASS'
+  
+  section 'START OEM WPA AUTHENTICATION SERVICES (EXACT OEM CLI / RAM FOREGROUND)'
+LINE 157
+  echo 'EAPD_LAN_MAP_VOLATILE=PASS'
+  
+> section 'START OEM WPA AUTHENTICATION SERVICES (EXACT OEM CLI / RAM FOREGROUND)'
+  # Ignore hangup before starting RAM test daemons so they remain available
+  # for the phone association test after the SSH command returns.
+LINE 160
+  # Ignore hangup before starting RAM test daemons so they remain available
+  # for the phone association test after the SSH command returns.
+> trap '' HUP
+  # A stale PID must never be mistaken for the requested daemon. Check that the
+  # live /proc command line points at the exact staged OEM executable.
+LINE 166
+    _pid="$1"; _name="$2"
+    [ -r "/proc/$_pid/cmdline" ] || return 1
+>   # kill -0 also succeeds for zombies; reject Z/X so a dead NAS process
+    # cannot be reported as a live WPA authenticator.
+    _state=$(sed 's/^.*) //' "/proc/$_pid/stat" 2>/dev/null | awk '{print $1}')
+LINE 172
+    tr '\000' ' ' <"/proc/$_pid/cmdline" 2>/dev/null | grep -Fq "$BASE/bin/$_name"
+  }
+> start_oem_background() {
+    # The SSH test session remains active while these jobs run; no nohup/setsid
+    # utility is required. exec preserves the background PID for /proc checks.
+LINE 174
+  start_oem_background() {
+    # The SSH test session remains active while these jobs run; no nohup/setsid
+>   # utility is required. exec preserves the background PID for /proc checks.
+    cd /
+    exec "$RUN" "$@"
+LINE 179
+  }
+  
+> EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+  NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+  EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+LINE 180
+  
+  EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+> NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+  EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+  NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+LINE 181
+  EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+  NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+> EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+  NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+  
+LINE 182
+  NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+  EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+> NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+  
+  # Remove only daemons launched from this exact temporary payload. This avoids
+LINE 192
+      _pid=${_cmd#/proc/}; _pid=${_pid%/cmdline}
+      if tr '\000' ' ' <"$_cmd" 2>/dev/null | grep -Fq "$BASE/bin/$_name"; then
+>       kill "$_pid" 2>/dev/null || true
+      fi
+    done
+LINE 196
+    done
+  }
+> stop_prior_test_daemon eapd
+  stop_prior_test_daemon nas
+  sleep 1
+LINE 197
+  }
+  stop_prior_test_daemon eapd
+> stop_prior_test_daemon nas
+  sleep 1
+  rm -f "$EAPD_PIDFILE" "$NAS_PIDFILE" "$EAPD_LOG" "$NAS_LOG"
+LINE 199
+  stop_prior_test_daemon nas
+  sleep 1
+> rm -f "$EAPD_PIDFILE" "$NAS_PIDFILE" "$EAPD_LOG" "$NAS_LOG"
+  
+  # This OEM EAPD CLI requires an application selector followed by one or
+LINE 201
+  rm -f "$EAPD_PIDFILE" "$NAS_PIDFILE" "$EAPD_LOG" "$NAS_LOG"
+  
+> # This OEM EAPD CLI requires an application selector followed by one or
+  # more wireless interface names: -nas wl1. The previous -nas-only call had
+  # no interface to register, so EAPD created no sockets and exited.
+LINE 202
+  
+  # This OEM EAPD CLI requires an application selector followed by one or
+> # more wireless interface names: -nas wl1. The previous -nas-only call had
+  # no interface to register, so EAPD created no sockets and exited.
+  # The RAM-only interposer keeps daemon() in the runner-owned background job;
+LINE 203
+  # This OEM EAPD CLI requires an application selector followed by one or
+  # more wireless interface names: -nas wl1. The previous -nas-only call had
+> # no interface to register, so EAPD created no sockets and exited.
+  # The RAM-only interposer keeps daemon() in the runner-owned background job;
+  # the explicit wl1 argument registers the correct Broadcom interface.
+LINE 204
+  # more wireless interface names: -nas wl1. The previous -nas-only call had
+  # no interface to register, so EAPD created no sockets and exited.
+> # The RAM-only interposer keeps daemon() in the runner-owned background job;
+  # the explicit wl1 argument registers the correct Broadcom interface.
+  EAPD_RUNNING=NO
+LINE 206
+  # The RAM-only interposer keeps daemon() in the runner-owned background job;
+  # the explicit wl1 argument registers the correct Broadcom interface.
+> EAPD_RUNNING=NO
+  if [ -s "$EAPD_PIDFILE" ]; then
+    OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+LINE 207
+  # the explicit wl1 argument registers the correct Broadcom interface.
+  EAPD_RUNNING=NO
+> if [ -s "$EAPD_PIDFILE" ]; then
+    OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+LINE 208
+  EAPD_RUNNING=NO
+  if [ -s "$EAPD_PIDFILE" ]; then
+>   OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+  fi
+LINE 209
+  if [ -s "$EAPD_PIDFILE" ]; then
+    OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+  fi
+  if [ "$EAPD_RUNNING" = NO ]; then
+LINE 211
+    if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+  fi
+> if [ "$EAPD_RUNNING" = NO ]; then
+    rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+    start_oem_background eapd -nas wl1 >"$EAPD_LOG" 2>&1 </dev/null &
+LINE 212
+  fi
+  if [ "$EAPD_RUNNING" = NO ]; then
+>   rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+    start_oem_background eapd -nas wl1 >"$EAPD_LOG" 2>&1 </dev/null &
+    EAPD_LAUNCH_PID=$!
+LINE 213
+  if [ "$EAPD_RUNNING" = NO ]; then
+    rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+>   start_oem_background eapd -nas wl1 >"$EAPD_LOG" 2>&1 </dev/null &
+    EAPD_LAUNCH_PID=$!
+    echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+LINE 214
+    rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+    start_oem_background eapd -nas wl1 >"$EAPD_LOG" 2>&1 </dev/null &
+>   EAPD_LAUNCH_PID=$!
+    echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+    echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+LINE 215
+    start_oem_background eapd -nas wl1 >"$EAPD_LOG" 2>&1 </dev/null &
+    EAPD_LAUNCH_PID=$!
+>   echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+    echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+  fi
+LINE 216
+    EAPD_LAUNCH_PID=$!
+    echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+>   echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+  fi
+  EAPD_TRY=0
+LINE 218
+    echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+  fi
+> EAPD_TRY=0
+  EAPD_PROCESS_FOUND=NO
+  WL1_IFINDEX=$(cat /sys/class/net/wl1/ifindex 2>/dev/null || echo 0)
+LINE 219
+  fi
+  EAPD_TRY=0
+> EAPD_PROCESS_FOUND=NO
+  WL1_IFINDEX=$(cat /sys/class/net/wl1/ifindex 2>/dev/null || echo 0)
+  WL1_PACKET_BEFORE=$(awk -v ix="$WL1_IFINDEX" 'NR>1 && $5==ix {n++} END {print n+0}' /proc/net/packet 2>/dev/null)
+LINE 224
+  [ -n "$WL1_PACKET_BEFORE" ] || WL1_PACKET_BEFORE=0
+  WL1_PACKET_SOCKETS=0
+> while [ "$EAPD_TRY" -lt 10 ]; do
+    EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then
+LINE 225
+  WL1_PACKET_SOCKETS=0
+  while [ "$EAPD_TRY" -lt 10 ]; do
+>   EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then
+      EAPD_PROCESS_FOUND=YES
+LINE 226
+  while [ "$EAPD_TRY" -lt 10 ]; do
+    EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then
+      EAPD_PROCESS_FOUND=YES
+    fi
+LINE 227
+    EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then
+>     EAPD_PROCESS_FOUND=YES
+    fi
+    WL1_PACKET_SOCKETS=$(awk -v ix="$WL1_IFINDEX" 'NR>1 && $5==ix {n++} END {print n+0}' /proc/net/packet 2>/dev/null)
+LINE 232
+    [ -n "$WL1_PACKET_SOCKETS" ] || WL1_PACKET_SOCKETS=0
+    WL1_PACKET_ADDED=$((WL1_PACKET_SOCKETS - WL1_PACKET_BEFORE))
+>   if [ "$EAPD_PROCESS_FOUND" = YES ] && [ "$WL1_PACKET_ADDED" -ge 1 ]; then EAPD_RUNNING=YES; break; fi
+    EAPD_TRY=$((EAPD_TRY + 1))
+    sleep 1
+LINE 233
+    WL1_PACKET_ADDED=$((WL1_PACKET_SOCKETS - WL1_PACKET_BEFORE))
+    if [ "$EAPD_PROCESS_FOUND" = YES ] && [ "$WL1_PACKET_ADDED" -ge 1 ]; then EAPD_RUNNING=YES; break; fi
+>   EAPD_TRY=$((EAPD_TRY + 1))
+    sleep 1
+  done
+LINE 236
+    sleep 1
+  done
+> if [ "$EAPD_RUNNING" != YES ]; then
+    EAPD_EXIT=STILL_RUNNING_WITHOUT_SOCKET
+    if [ -n "${EAPD_LAUNCH_PID:-}" ] && ! kill -0 "$EAPD_LAUNCH_PID" 2>/dev/null; then
+LINE 237
+  done
+  if [ "$EAPD_RUNNING" != YES ]; then
+>   EAPD_EXIT=STILL_RUNNING_WITHOUT_SOCKET
+    if [ -n "${EAPD_LAUNCH_PID:-}" ] && ! kill -0 "$EAPD_LAUNCH_PID" 2>/dev/null; then
+      wait "$EAPD_LAUNCH_PID" 2>/dev/null
+LINE 238
+  if [ "$EAPD_RUNNING" != YES ]; then
+    EAPD_EXIT=STILL_RUNNING_WITHOUT_SOCKET
+>   if [ -n "${EAPD_LAUNCH_PID:-}" ] && ! kill -0 "$EAPD_LAUNCH_PID" 2>/dev/null; then
+      wait "$EAPD_LAUNCH_PID" 2>/dev/null
+      EAPD_EXIT=$?
+LINE 239
+    EAPD_EXIT=STILL_RUNNING_WITHOUT_SOCKET
+    if [ -n "${EAPD_LAUNCH_PID:-}" ] && ! kill -0 "$EAPD_LAUNCH_PID" 2>/dev/null; then
+>     wait "$EAPD_LAUNCH_PID" 2>/dev/null
+      EAPD_EXIT=$?
+    fi
+LINE 240
+    if [ -n "${EAPD_LAUNCH_PID:-}" ] && ! kill -0 "$EAPD_LAUNCH_PID" 2>/dev/null; then
+      wait "$EAPD_LAUNCH_PID" 2>/dev/null
+>     EAPD_EXIT=$?
+    fi
+    echo "EAPD_EXIT=$EAPD_EXIT"
+LINE 242
+      EAPD_EXIT=$?
+    fi
+>   echo "EAPD_EXIT=$EAPD_EXIT"
+  fi
+  echo "WL1_IFINDEX=$WL1_IFINDEX"
+LINE 245
+  fi
+  echo "WL1_IFINDEX=$WL1_IFINDEX"
+> echo "WL1_PACKET_SOCKETS_BEFORE_EAPD=$WL1_PACKET_BEFORE"
+  echo "EAPD_WL1_PACKET_SOCKETS=$WL1_PACKET_SOCKETS"
+  echo "EAPD_WL1_PACKET_SOCKETS_ADDED=$WL1_PACKET_ADDED"
+LINE 246
+  echo "WL1_IFINDEX=$WL1_IFINDEX"
+  echo "WL1_PACKET_SOCKETS_BEFORE_EAPD=$WL1_PACKET_BEFORE"
+> echo "EAPD_WL1_PACKET_SOCKETS=$WL1_PACKET_SOCKETS"
+  echo "EAPD_WL1_PACKET_SOCKETS_ADDED=$WL1_PACKET_ADDED"
+  if [ -s "$EAPD_LOG" ] && grep -Eqi 'There is no any sockets|shutdown|failed|fail|error' "$EAPD_LOG"; then
+LINE 247
+  echo "WL1_PACKET_SOCKETS_BEFORE_EAPD=$WL1_PACKET_BEFORE"
+  echo "EAPD_WL1_PACKET_SOCKETS=$WL1_PACKET_SOCKETS"
+> echo "EAPD_WL1_PACKET_SOCKETS_ADDED=$WL1_PACKET_ADDED"
+  if [ -s "$EAPD_LOG" ] && grep -Eqi 'There is no any sockets|shutdown|failed|fail|error' "$EAPD_LOG"; then
+    echo 'EAPD_LOG_FATAL=YES'
+LINE 248
+  echo "EAPD_WL1_PACKET_SOCKETS=$WL1_PACKET_SOCKETS"
+  echo "EAPD_WL1_PACKET_SOCKETS_ADDED=$WL1_PACKET_ADDED"
+> if [ -s "$EAPD_LOG" ] && grep -Eqi 'There is no any sockets|shutdown|failed|fail|error' "$EAPD_LOG"; then
+    echo 'EAPD_LOG_FATAL=YES'
+    EAPD_RUNNING=NO
+LINE 249
+  echo "EAPD_WL1_PACKET_SOCKETS_ADDED=$WL1_PACKET_ADDED"
+  if [ -s "$EAPD_LOG" ] && grep -Eqi 'There is no any sockets|shutdown|failed|fail|error' "$EAPD_LOG"; then
+>   echo 'EAPD_LOG_FATAL=YES'
+    EAPD_RUNNING=NO
+  fi
+LINE 250
+  if [ -s "$EAPD_LOG" ] && grep -Eqi 'There is no any sockets|shutdown|failed|fail|error' "$EAPD_LOG"; then
+    echo 'EAPD_LOG_FATAL=YES'
+>   EAPD_RUNNING=NO
+  fi
+  if [ "$WL1_PACKET_ADDED" -lt 1 ]; then
+LINE 253
+  fi
+  if [ "$WL1_PACKET_ADDED" -lt 1 ]; then
+>   echo 'EAPD_DRIVER_SOCKET=NOT_CONFIRMED'
+    EAPD_RUNNING=NO
+  else
+LINE 254
+  if [ "$WL1_PACKET_ADDED" -lt 1 ]; then
+    echo 'EAPD_DRIVER_SOCKET=NOT_CONFIRMED'
+>   EAPD_RUNNING=NO
+  else
+    echo 'EAPD_DRIVER_SOCKET=PASS'
+LINE 256
+    EAPD_RUNNING=NO
+  else
+>   echo 'EAPD_DRIVER_SOCKET=PASS'
+  fi
+  echo "EAPD_PROCESS=$EAPD_RUNNING"
+LINE 258
+    echo 'EAPD_DRIVER_SOCKET=PASS'
+  fi
+> echo "EAPD_PROCESS=$EAPD_RUNNING"
+  
+  # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+LINE 260
+  echo "EAPD_PROCESS=$EAPD_RUNNING"
+  
+> # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+  # getopt table. The -F option sets its foreground flag, skipping daemon().
+  # Use the vendor-supported arguments and let this runner own the background
+LINE 261
+  
+  # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+> # getopt table. The -F option sets its foreground flag, skipping daemon().
+  # Use the vendor-supported arguments and let this runner own the background
+  # PID; no PID-file option is passed to NAS.
+LINE 262
+  # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+  # getopt table. The -F option sets its foreground flag, skipping daemon().
+> # Use the vendor-supported arguments and let this runner own the background
+  # PID; no PID-file option is passed to NAS.
+  NAS_RUNNING=NO
+LINE 263
+  # getopt table. The -F option sets its foreground flag, skipping daemon().
+  # Use the vendor-supported arguments and let this runner own the background
+> # PID; no PID-file option is passed to NAS.
+  NAS_RUNNING=NO
+  if [ -s "$NAS_PIDFILE" ]; then
+LINE 264
+  # Use the vendor-supported arguments and let this runner own the background
+  # PID; no PID-file option is passed to NAS.
+> NAS_RUNNING=NO
+  if [ -s "$NAS_PIDFILE" ]; then
+    OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+LINE 265
+  # PID; no PID-file option is passed to NAS.
+  NAS_RUNNING=NO
+> if [ -s "$NAS_PIDFILE" ]; then
+    OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+LINE 266
+  NAS_RUNNING=NO
+  if [ -s "$NAS_PIDFILE" ]; then
+>   OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+  fi
+LINE 267
+  if [ -s "$NAS_PIDFILE" ]; then
+    OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+  fi
+  if [ "$NAS_RUNNING" = NO ] && [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_SOCKETS" -ge 1 ]; then
+LINE 269
+    if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+  fi
+> if [ "$NAS_RUNNING" = NO ] && [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_SOCKETS" -ge 1 ]; then
+    rm -f "$NAS_LOG" "$NAS_PIDFILE"
+    start_oem_background nas -F -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+LINE 270
+  fi
+  if [ "$NAS_RUNNING" = NO ] && [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_SOCKETS" -ge 1 ]; then
+>   rm -f "$NAS_LOG" "$NAS_PIDFILE"
+    start_oem_background nas -F -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+    NAS_LAUNCH_PID=$!
+LINE 271
+  if [ "$NAS_RUNNING" = NO ] && [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_SOCKETS" -ge 1 ]; then
+    rm -f "$NAS_LOG" "$NAS_PIDFILE"
+>   start_oem_background nas -F -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+    NAS_LAUNCH_PID=$!
+    echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+LINE 272
+    rm -f "$NAS_LOG" "$NAS_PIDFILE"
+    start_oem_background nas -F -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+>   NAS_LAUNCH_PID=$!
+    echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+    echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+LINE 273
+    start_oem_background nas -F -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+    NAS_LAUNCH_PID=$!
+>   echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+    echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+  fi
+LINE 274
+    NAS_LAUNCH_PID=$!
+    echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+>   echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+  fi
+  NAS_TRY=0
+LINE 276
+    echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+  fi
+> NAS_TRY=0
+  NAS_STABLE=0
+  NAS_PROCESS_FOUND=NO
+LINE 277
+  fi
+  NAS_TRY=0
+> NAS_STABLE=0
+  NAS_PROCESS_FOUND=NO
+  NAS_SOCKET_FDS=0
+LINE 278
+  NAS_TRY=0
+  NAS_STABLE=0
+> NAS_PROCESS_FOUND=NO
+  NAS_SOCKET_FDS=0
+  NAS_EAPD_UDP_SOCKET=NO
+LINE 279
+  NAS_STABLE=0
+  NAS_PROCESS_FOUND=NO
+> NAS_SOCKET_FDS=0
+  NAS_EAPD_UDP_SOCKET=NO
+  while [ "$NAS_TRY" -lt 10 ]; do
+LINE 280
+  NAS_PROCESS_FOUND=NO
+  NAS_SOCKET_FDS=0
+> NAS_EAPD_UDP_SOCKET=NO
+  while [ "$NAS_TRY" -lt 10 ]; do
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+LINE 281
+  NAS_SOCKET_FDS=0
+  NAS_EAPD_UDP_SOCKET=NO
+> while [ "$NAS_TRY" -lt 10 ]; do
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then
+LINE 282
+  NAS_EAPD_UDP_SOCKET=NO
+  while [ "$NAS_TRY" -lt 10 ]; do
+>   NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then
+      NAS_PROCESS_FOUND=YES
+LINE 283
+  while [ "$NAS_TRY" -lt 10 ]; do
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then
+      NAS_PROCESS_FOUND=YES
+      # The OEM NAS daemon uses a loopback UDP socket to communicate with EAPD;
+LINE 284
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then
+>     NAS_PROCESS_FOUND=YES
+      # The OEM NAS daemon uses a loopback UDP socket to communicate with EAPD;
+      # it does not have to add another PF_PACKET socket on wl1. Verify its own
+LINE 285
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then
+      NAS_PROCESS_FOUND=YES
+>     # The OEM NAS daemon uses a loopback UDP socket to communicate with EAPD;
+      # it does not have to add another PF_PACKET socket on wl1. Verify its own
+      # live socket descriptors instead of incorrectly expecting EAPD's raw
+LINE 287
+      # The OEM NAS daemon uses a loopback UDP socket to communicate with EAPD;
+      # it does not have to add another PF_PACKET socket on wl1. Verify its own
+>     # live socket descriptors instead of incorrectly expecting EAPD's raw
+      # driver socket count to increase a second time.
+      NAS_SOCKET_FDS=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | grep -c 'socket:\[' || true)
+LINE 289
+      # live socket descriptors instead of incorrectly expecting EAPD's raw
+      # driver socket count to increase a second time.
+>     NAS_SOCKET_FDS=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | grep -c 'socket:\[' || true)
+      [ -n "$NAS_SOCKET_FDS" ] || NAS_SOCKET_FDS=0
+      NAS_SOCKET_INODES=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | sed -n 's/.*socket:\[\([0-9][0-9]*\)\].*/\1/p')
+LINE 290
+      # driver socket count to increase a second time.
+      NAS_SOCKET_FDS=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | grep -c 'socket:\[' || true)
+>     [ -n "$NAS_SOCKET_FDS" ] || NAS_SOCKET_FDS=0
+      NAS_SOCKET_INODES=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | sed -n 's/.*socket:\[\([0-9][0-9]*\)\].*/\1/p')
+      NAS_EAPD_UDP_SOCKET=NO
+LINE 291
+      NAS_SOCKET_FDS=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | grep -c 'socket:\[' || true)
+      [ -n "$NAS_SOCKET_FDS" ] || NAS_SOCKET_FDS=0
+>     NAS_SOCKET_INODES=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | sed -n 's/.*socket:\[\([0-9][0-9]*\)\].*/\1/p')
+      NAS_EAPD_UDP_SOCKET=NO
+      # NAS source opens a PF_INET/SOCK_DGRAM socket bound to 127.0.0.1 for
+LINE 292
+      [ -n "$NAS_SOCKET_FDS" ] || NAS_SOCKET_FDS=0
+      NAS_SOCKET_INODES=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | sed -n 's/.*socket:\[\([0-9][0-9]*\)\].*/\1/p')
+>     NAS_EAPD_UDP_SOCKET=NO
+      # NAS source opens a PF_INET/SOCK_DGRAM socket bound to 127.0.0.1 for
+      # EAPD. Match this PID's socket inode to the loopback UDP table so we do
+LINE 293
+      NAS_SOCKET_INODES=$(ls -l "/proc/$NAS_PID/fd" 2>/dev/null | sed -n 's/.*socket:\[\([0-9][0-9]*\)\].*/\1/p')
+      NAS_EAPD_UDP_SOCKET=NO
+>     # NAS source opens a PF_INET/SOCK_DGRAM socket bound to 127.0.0.1 for
+      # EAPD. Match this PID's socket inode to the loopback UDP table so we do
+      # not mistake an unrelated socket descriptor for the EAPD connection.
+LINE 294
+      NAS_EAPD_UDP_SOCKET=NO
+      # NAS source opens a PF_INET/SOCK_DGRAM socket bound to 127.0.0.1 for
+>     # EAPD. Match this PID's socket inode to the loopback UDP table so we do
+      # not mistake an unrelated socket descriptor for the EAPD connection.
+      for _inode in $NAS_SOCKET_INODES; do
+LINE 295
+      # NAS source opens a PF_INET/SOCK_DGRAM socket bound to 127.0.0.1 for
+      # EAPD. Match this PID's socket inode to the loopback UDP table so we do
+>     # not mistake an unrelated socket descriptor for the EAPD connection.
+      for _inode in $NAS_SOCKET_INODES; do
+        if awk -v ino="$_inode" 'NR > 1 && $2 ~ /^0100007F:/ && $10 == ino { found = 1 } END { exit(found ? 0 : 1) }' /proc/net/udp 2>/dev/null; then
+LINE 296
+      # EAPD. Match this PID's socket inode to the loopback UDP table so we do
+      # not mistake an unrelated socket descriptor for the EAPD connection.
+>     for _inode in $NAS_SOCKET_INODES; do
+        if awk -v ino="$_inode" 'NR > 1 && $2 ~ /^0100007F:/ && $10 == ino { found = 1 } END { exit(found ? 0 : 1) }' /proc/net/udp 2>/dev/null; then
+          NAS_EAPD_UDP_SOCKET=YES
+LINE 298
+      for _inode in $NAS_SOCKET_INODES; do
+        if awk -v ino="$_inode" 'NR > 1 && $2 ~ /^0100007F:/ && $10 == ino { found = 1 } END { exit(found ? 0 : 1) }' /proc/net/udp 2>/dev/null; then
+>         NAS_EAPD_UDP_SOCKET=YES
+          break
+        fi
+LINE 302
+        fi
+      done
+>     if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+        echo 'NAS_LOG_FATAL=YES'
+        NAS_RUNNING=NO
+LINE 303
+      done
+      if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+>       echo 'NAS_LOG_FATAL=YES'
+        NAS_RUNNING=NO
+        break
+LINE 304
+      if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+        echo 'NAS_LOG_FATAL=YES'
+>       NAS_RUNNING=NO
+        break
+      fi
+LINE 307
+        break
+      fi
+>     if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then
+        NAS_STABLE=$((NAS_STABLE + 1))
+        if [ "$NAS_STABLE" -ge 3 ]; then NAS_RUNNING=YES; break; fi
+LINE 308
+      fi
+      if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then
+>       NAS_STABLE=$((NAS_STABLE + 1))
+        if [ "$NAS_STABLE" -ge 3 ]; then NAS_RUNNING=YES; break; fi
+      else
+LINE 309
+      if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then
+        NAS_STABLE=$((NAS_STABLE + 1))
+>       if [ "$NAS_STABLE" -ge 3 ]; then NAS_RUNNING=YES; break; fi
+      else
+        NAS_STABLE=0
+LINE 311
+        if [ "$NAS_STABLE" -ge 3 ]; then NAS_RUNNING=YES; break; fi
+      else
+>       NAS_STABLE=0
+      fi
+    else
+LINE 314
+      fi
+    else
+>     NAS_STABLE=0
+    fi
+    NAS_TRY=$((NAS_TRY + 1))
+LINE 316
+      NAS_STABLE=0
+    fi
+>   NAS_TRY=$((NAS_TRY + 1))
+    sleep 1
+  done
+LINE 319
+    sleep 1
+  done
+> if [ "$NAS_RUNNING" != YES ]; then
+    NAS_EXIT=STILL_RUNNING_WITHOUT_EAPD_SOCKET
+    if [ -n "${NAS_LAUNCH_PID:-}" ] && ! kill -0 "$NAS_LAUNCH_PID" 2>/dev/null; then
+LINE 320
+  done
+  if [ "$NAS_RUNNING" != YES ]; then
+>   NAS_EXIT=STILL_RUNNING_WITHOUT_EAPD_SOCKET
+    if [ -n "${NAS_LAUNCH_PID:-}" ] && ! kill -0 "$NAS_LAUNCH_PID" 2>/dev/null; then
+      wait "$NAS_LAUNCH_PID" 2>/dev/null
+LINE 321
+  if [ "$NAS_RUNNING" != YES ]; then
+    NAS_EXIT=STILL_RUNNING_WITHOUT_EAPD_SOCKET
+>   if [ -n "${NAS_LAUNCH_PID:-}" ] && ! kill -0 "$NAS_LAUNCH_PID" 2>/dev/null; then
+      wait "$NAS_LAUNCH_PID" 2>/dev/null
+      NAS_EXIT=$?
+LINE 322
+    NAS_EXIT=STILL_RUNNING_WITHOUT_EAPD_SOCKET
+    if [ -n "${NAS_LAUNCH_PID:-}" ] && ! kill -0 "$NAS_LAUNCH_PID" 2>/dev/null; then
+>     wait "$NAS_LAUNCH_PID" 2>/dev/null
+      NAS_EXIT=$?
+    fi
+LINE 323
+    if [ -n "${NAS_LAUNCH_PID:-}" ] && ! kill -0 "$NAS_LAUNCH_PID" 2>/dev/null; then
+      wait "$NAS_LAUNCH_PID" 2>/dev/null
+>     NAS_EXIT=$?
+    fi
+    echo "NAS_EXIT=$NAS_EXIT"
+LINE 325
+      NAS_EXIT=$?
+    fi
+>   echo "NAS_EXIT=$NAS_EXIT"
+    if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+      echo 'NAS_LOG_FATAL=YES'
+LINE 326
+    fi
+    echo "NAS_EXIT=$NAS_EXIT"
+>   if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+      echo 'NAS_LOG_FATAL=YES'
+    fi
+LINE 327
+    echo "NAS_EXIT=$NAS_EXIT"
+    if [ -s "$NAS_LOG" ] && grep -Eqi 'invalid option|Command line parsing error|error parsing options|Unable to initialize NAS|Quitting|There is no any sockets in the fd set|shutdown' "$NAS_LOG"; then
+>     echo 'NAS_LOG_FATAL=YES'
+    fi
+  fi
+LINE 330
+    fi
+  fi
+> echo "NAS_SOCKET_FDS=$NAS_SOCKET_FDS"
+  echo "NAS_EAPD_UDP_SOCKET=$NAS_EAPD_UDP_SOCKET"
+  if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then echo 'NAS_EAPD_UDP_SOCKET_CHECK=PASS'; else echo 'NAS_EAPD_UDP_SOCKET_CHECK=NOT_CONFIRMED'; fi
+LINE 331
+  fi
+  echo "NAS_SOCKET_FDS=$NAS_SOCKET_FDS"
+> echo "NAS_EAPD_UDP_SOCKET=$NAS_EAPD_UDP_SOCKET"
+  if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then echo 'NAS_EAPD_UDP_SOCKET_CHECK=PASS'; else echo 'NAS_EAPD_UDP_SOCKET_CHECK=NOT_CONFIRMED'; fi
+  echo "NAS_PROCESS=$NAS_RUNNING"
+LINE 332
+  echo "NAS_SOCKET_FDS=$NAS_SOCKET_FDS"
+  echo "NAS_EAPD_UDP_SOCKET=$NAS_EAPD_UDP_SOCKET"
+> if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then echo 'NAS_EAPD_UDP_SOCKET_CHECK=PASS'; else echo 'NAS_EAPD_UDP_SOCKET_CHECK=NOT_CONFIRMED'; fi
+  echo "NAS_PROCESS=$NAS_RUNNING"
+  
+LINE 333
+  echo "NAS_EAPD_UDP_SOCKET=$NAS_EAPD_UDP_SOCKET"
+  if [ "$NAS_EAPD_UDP_SOCKET" = YES ]; then echo 'NAS_EAPD_UDP_SOCKET_CHECK=PASS'; else echo 'NAS_EAPD_UDP_SOCKET_CHECK=NOT_CONFIRMED'; fi
+> echo "NAS_PROCESS=$NAS_RUNNING"
+  
+  # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+LINE 335
+  echo "NAS_PROCESS=$NAS_RUNNING"
+  
+> # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+  # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+LINE 336
+  
+  # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+> # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+    run_oem wlctl -i wl1 ap 1
+LINE 337
+  # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+  # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+> if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+    run_oem wlctl -i wl1 ap 1
+    WL1_AP_MODE_RC=$?
+LINE 338
+  # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+>   run_oem wlctl -i wl1 ap 1
+    WL1_AP_MODE_RC=$?
+    echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+LINE 341
+    WL1_AP_MODE_RC=$?
+    echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+>   run_oem wlctl -i wl1 bss up
+    WL1_BSS_UP_RC=$?
+    echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+LINE 342
+    echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+    run_oem wlctl -i wl1 bss up
+>   WL1_BSS_UP_RC=$?
+    echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+  else
+LINE 343
+    run_oem wlctl -i wl1 bss up
+    WL1_BSS_UP_RC=$?
+>   echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+  else
+    echo 'WL1_BSS_UP_SKIPPED_AUTH_DAEMONS_NOT_READY'
+LINE 345
+    echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+  else
+>   echo 'WL1_BSS_UP_SKIPPED_AUTH_DAEMONS_NOT_READY'
+  fi
+  sleep 2
+LINE 350
+  
+  section 'FINAL WL1 STATUS'
+> run_oem wlctl -i wl1 revinfo
+  WL1_STATUS=$(run_oem wlctl -i wl1 status)
+  printf '%s\n' "$WL1_STATUS"
+LINE 351
+  section 'FINAL WL1 STATUS'
+  run_oem wlctl -i wl1 revinfo
+> WL1_STATUS=$(run_oem wlctl -i wl1 status)
+  printf '%s\n' "$WL1_STATUS"
+  WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+LINE 353
+  WL1_STATUS=$(run_oem wlctl -i wl1 status)
+  printf '%s\n' "$WL1_STATUS"
+> WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+  echo "WL1_ISUP_VALUE=$WL1_ISUP"
+  WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+LINE 355
+  WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+  echo "WL1_ISUP_VALUE=$WL1_ISUP"
+> WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+  echo "WL1_RADIO_VALUE=$WL1_RADIO"
+  WL1_AP_VALUE=$(run_oem wlctl -i wl1 ap | tr -d '\r')
+LINE 356
+  echo "WL1_ISUP_VALUE=$WL1_ISUP"
+  WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+> echo "WL1_RADIO_VALUE=$WL1_RADIO"
+  WL1_AP_VALUE=$(run_oem wlctl -i wl1 ap | tr -d '\r')
+  echo "WL1_AP_VALUE=$WL1_AP_VALUE"
+LINE 357
+  WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+  echo "WL1_RADIO_VALUE=$WL1_RADIO"
+> WL1_AP_VALUE=$(run_oem wlctl -i wl1 ap | tr -d '\r')
+  echo "WL1_AP_VALUE=$WL1_AP_VALUE"
+  WL1_BSS=$(run_oem wlctl -i wl1 bss)
+LINE 359
+  WL1_AP_VALUE=$(run_oem wlctl -i wl1 ap | tr -d '\r')
+  echo "WL1_AP_VALUE=$WL1_AP_VALUE"
+> WL1_BSS=$(run_oem wlctl -i wl1 bss)
+  echo "WL1_BSS_VALUE=$WL1_BSS"
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+LINE 360
+  echo "WL1_AP_VALUE=$WL1_AP_VALUE"
+  WL1_BSS=$(run_oem wlctl -i wl1 bss)
+> echo "WL1_BSS_VALUE=$WL1_BSS"
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+  echo "WL1_BSSID=$WL1_BSSID"
+LINE 361
+  WL1_BSS=$(run_oem wlctl -i wl1 bss)
+  echo "WL1_BSS_VALUE=$WL1_BSS"
+> WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+  echo "WL1_BSSID=$WL1_BSSID"
+  run_oem wlctl -i wl1 channel
+LINE 362
+  echo "WL1_BSS_VALUE=$WL1_BSS"
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+> echo "WL1_BSSID=$WL1_BSSID"
+  run_oem wlctl -i wl1 channel
+  run_oem wlctl -i wl1 chanspec
+LINE 363
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+  echo "WL1_BSSID=$WL1_BSSID"
+> run_oem wlctl -i wl1 channel
+  run_oem wlctl -i wl1 chanspec
+  run_oem wlctl -i wl1 ssid
+LINE 364
+  echo "WL1_BSSID=$WL1_BSSID"
+  run_oem wlctl -i wl1 channel
+> run_oem wlctl -i wl1 chanspec
+  run_oem wlctl -i wl1 ssid
+  ifconfig wl1 2>&1
+LINE 365
+  run_oem wlctl -i wl1 channel
+  run_oem wlctl -i wl1 chanspec
+> run_oem wlctl -i wl1 ssid
+  ifconfig wl1 2>&1
+  cat /sys/class/net/wl1/operstate 2>/dev/null | sed 's/^/WL1_OPERSTATE=/' || true
+LINE 384
+  
+  section 'SAFETY RESULT'
+> if grep -h -q 'RAM_GUARD_BLOCKED' "$LOG" "$EAPD_LOG" "$NAS_LOG" 2>/dev/null; then echo 'NVRAM_COMMIT_ATTEMPTS=BLOCKED_BY_INTERPOSER'; else echo 'NVRAM_COMMIT_ATTEMPTS=NONE_OBSERVED'; fi
+  echo 'PERSISTENT_NVRAM_COMMIT=BLOCKED'
+  echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+LINE 385
+  section 'SAFETY RESULT'
+  if grep -h -q 'RAM_GUARD_BLOCKED' "$LOG" "$EAPD_LOG" "$NAS_LOG" 2>/dev/null; then echo 'NVRAM_COMMIT_ATTEMPTS=BLOCKED_BY_INTERPOSER'; else echo 'NVRAM_COMMIT_ATTEMPTS=NONE_OBSERVED'; fi
+> echo 'PERSISTENT_NVRAM_COMMIT=BLOCKED'
+  echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+  echo 'MODULE_LOAD_UNLOAD=NONE'
+LINE 388
+  echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+  echo 'MODULE_LOAD_UNLOAD=NONE'
+> echo 'REBOOT_OR_CFE=NONE'
+  echo 'MAC_REWRITES=NONE'
+  echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+LINE 391
+  echo 'MAC_REWRITES=NONE'
+  echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+> echo 'RADIO_TOUCHED=wl1_ONLY'
+  if [ "$WL1_ISUP" = 1 ] && [ "$RADIO_ON_RC" -eq 0 ] && [ "$WLCTL_UP_RC" -eq 0 ]; then
+    echo 'WL1_DRIVER_UP=PASS'
+LINE 392
+  echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+  echo 'RADIO_TOUCHED=wl1_ONLY'
+> if [ "$WL1_ISUP" = 1 ] && [ "$RADIO_ON_RC" -eq 0 ] && [ "$WLCTL_UP_RC" -eq 0 ]; then
+    echo 'WL1_DRIVER_UP=PASS'
+  else
+LINE 397
+    echo 'WL1_DRIVER_UP=NOT_CONFIRMED'
+  fi
+> echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+  echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+  [ -f /tmp/ERO1-RAM-WL1-EAPD.log ] && { echo 'EAPD_LOG_TAIL:'; tail -25 /tmp/ERO1-RAM-WL1-EAPD.log; }
+LINE 398
+  fi
+  echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+> echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+  [ -f /tmp/ERO1-RAM-WL1-EAPD.log ] && { echo 'EAPD_LOG_TAIL:'; tail -25 /tmp/ERO1-RAM-WL1-EAPD.log; }
+  [ -f /tmp/ERO1-RAM-WL1-NAS.log ] && { echo 'NAS_LOG_TAIL:'; tail -35 /tmp/ERO1-RAM-WL1-NAS.log; }
+LINE 399
+  echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+  echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+> [ -f /tmp/ERO1-RAM-WL1-EAPD.log ] && { echo 'EAPD_LOG_TAIL:'; tail -25 /tmp/ERO1-RAM-WL1-EAPD.log; }
+  [ -f /tmp/ERO1-RAM-WL1-NAS.log ] && { echo 'NAS_LOG_TAIL:'; tail -35 /tmp/ERO1-RAM-WL1-NAS.log; }
+  SECURE_AP_READY=NO
+LINE 400
+  echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+  [ -f /tmp/ERO1-RAM-WL1-EAPD.log ] && { echo 'EAPD_LOG_TAIL:'; tail -25 /tmp/ERO1-RAM-WL1-EAPD.log; }
+> [ -f /tmp/ERO1-RAM-WL1-NAS.log ] && { echo 'NAS_LOG_TAIL:'; tail -35 /tmp/ERO1-RAM-WL1-NAS.log; }
+  SECURE_AP_READY=NO
+  if [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_ADDED" -ge 1 ] && [ "$NAS_RUNNING" = YES ] && [ "$NAS_EAPD_UDP_SOCKET" = YES ] && [ "${NAS_LOG_FATAL:-NO}" != YES ] && [ "$WL1_ISUP" = 1 ] && [ "$WL1_AP_VALUE" = 1 ] && [ "$WL1_BSS" = up ] && [ -n "$WL1_BSSID" ] && [ "$WL1_BSSID" != '00:00:00:00:00:00' ]; then
+LINE 402
+  [ -f /tmp/ERO1-RAM-WL1-NAS.log ] && { echo 'NAS_LOG_TAIL:'; tail -35 /tmp/ERO1-RAM-WL1-NAS.log; }
+  SECURE_AP_READY=NO
+> if [ "$EAPD_RUNNING" = YES ] && [ "$WL1_PACKET_ADDED" -ge 1 ] && [ "$NAS_RUNNING" = YES ] && [ "$NAS_EAPD_UDP_SOCKET" = YES ] && [ "${NAS_LOG_FATAL:-NO}" != YES ] && [ "$WL1_ISUP" = 1 ] && [ "$WL1_AP_VALUE" = 1 ] && [ "$WL1_BSS" = up ] && [ -n "$WL1_BSSID" ] && [ "$WL1_BSSID" != '00:00:00:00:00:00' ]; then
+    SECURE_AP_READY=YES
+    KEEP_LAN_MAP=1
+LINE 406
+    KEEP_LAN_MAP=1
+    echo 'WL1_SECURE_AP_STATE=READY'
+>   echo 'EAPD_LAN_MAP_RETAINED=YES (RAM only, required for active EAPD mapping)'
+  else
+    echo 'WL1_SECURE_AP_STATE=NOT_CONFIRMED'
+LINE 411
+    # Do not leave partially initialized authentication services behind after
+    # a failed test. Only stop the two daemons launched from this exact payload.
+>   for _pfile in "$EAPD_PIDFILE" "$NAS_PIDFILE"; do
+      _p=$(cat "$_pfile" 2>/dev/null | tr -cd '0-9')
+      if [ -n "$_p" ] && [ -r "/proc/$_p/cmdline" ]; then
+LINE 414
+      _p=$(cat "$_pfile" 2>/dev/null | tr -cd '0-9')
+      if [ -n "$_p" ] && [ -r "/proc/$_p/cmdline" ]; then
+>       tr '\000' ' ' <"/proc/$_p/cmdline" 2>/dev/null | grep -Fq "$BASE/bin/" && kill "$_p" 2>/dev/null || true
+      fi
+    done
+FILE: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\RUN-WIFI-RADIO-ENABLE-RAM-TEST.sh
+LINE 3
+  #!/bin/sh
+  # Be Mesh ERO1 FIX7 - volatile calibrated 2.4 GHz WPA2 AP test.
+> # Only wl1 is touched. No modules, reboot, CFE, NAND, MTD, UBI or persistent NVRAM.
+  set -u
+  BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+LINE 5
+  # Only wl1 is touched. No modules, reboot, CFE, NAND, MTD, UBI or persistent NVRAM.
+  set -u
+> BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+  LOG=/tmp/ERO1-FIX7-WIFI-RADIO-ENABLE-RESULT-20261221.txt
+  RUN="$BASE/run-oem.sh"
+LINE 6
+  set -u
+  BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+> LOG=/tmp/ERO1-FIX7-WIFI-RADIO-ENABLE-RESULT-20261221.txt
+  RUN="$BASE/run-oem.sh"
+  CAL="$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt"
+LINE 8
+  LOG=/tmp/ERO1-FIX7-WIFI-RADIO-ENABLE-RESULT-20261221.txt
+  RUN="$BASE/run-oem.sh"
+> CAL="$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt"
+  TEST_SSID=ERO1-RAM-TEST-2G
+  TEST_PSK='ERO1-RAM-TEST-2026!'
+LINE 11
+  TEST_SSID=ERO1-RAM-TEST-2G
+  TEST_PSK='ERO1-RAM-TEST-2026!'
+> GUARD="$BASE/lib/libnvram-commit-guard.so"
+  
+  : >"$LOG"
+LINE 31
+  echo "CALIBRATION_SHA256=$CAL_SHA"
+  echo 'CALIBRATION_HAS_MAC_ENTRIES=NO'
+> echo 'PERSISTENT_NVRAM_GUARD=ARM_SHARED_OBJECT_LOADED_BY_RUNNER'
+  echo 'TARGET_RADIO=wl1 ONLY'
+  for m in wlcsm dhd wl wlemf wfd; do grep -q "^$m " /proc/modules 2>/dev/null && echo "$m=LOADED" || { echo "$m=NOT_LOADED"; exit 17; }; done
+LINE 32
+  echo 'CALIBRATION_HAS_MAC_ENTRIES=NO'
+  echo 'PERSISTENT_NVRAM_GUARD=ARM_SHARED_OBJECT_LOADED_BY_RUNNER'
+> echo 'TARGET_RADIO=wl1 ONLY'
+  for m in wlcsm dhd wl wlemf wfd; do grep -q "^$m " /proc/modules 2>/dev/null && echo "$m=LOADED" || { echo "$m=NOT_LOADED"; exit 17; }; done
+  [ -d /sys/class/net/wl1 ] || { echo 'FAIL_WL1_MISSING'; exit 18; }
+LINE 39
+  
+  section 'ERO1 BOARD IDENTITY CHECK'
+> BT=$(run_oem nvram get boardtype | tr -d '\r')
+  BN=$(run_oem nvram get boardnum | tr -d '\r')
+  BR=$(run_oem nvram get boardrev | tr -d '\r')
+LINE 40
+  section 'ERO1 BOARD IDENTITY CHECK'
+  BT=$(run_oem nvram get boardtype | tr -d '\r')
+> BN=$(run_oem nvram get boardnum | tr -d '\r')
+  BR=$(run_oem nvram get boardrev | tr -d '\r')
+  echo "BOARDTYPE_BEFORE=$BT"
+LINE 41
+  BT=$(run_oem nvram get boardtype | tr -d '\r')
+  BN=$(run_oem nvram get boardnum | tr -d '\r')
+> BR=$(run_oem nvram get boardrev | tr -d '\r')
+  echo "BOARDTYPE_BEFORE=$BT"
+  echo "BOARDNUM_BEFORE=$BN"
+LINE 46
+  echo "BOARDREV_BEFORE=$BR"
+  [ "$BT" = '0x07e9' ] && [ "$BN" = '1105' ] && [ "$BR" = '0x1206' ] || { echo 'FAIL_ERO1_BOARD_IDENTITY'; exit 19; }
+> REV=$(run_oem wlctl -i wl1 revinfo)
+  printf '%s\n' "$REV"
+  printf '%s\n' "$REV" | grep -qi 'deviceid 0x43c7' || { echo 'FAIL_WL1_NOT_MATCHING_ERO1_RADIO'; exit 20; }
+LINE 48
+  REV=$(run_oem wlctl -i wl1 revinfo)
+  printf '%s\n' "$REV"
+> printf '%s\n' "$REV" | grep -qi 'deviceid 0x43c7' || { echo 'FAIL_WL1_NOT_MATCHING_ERO1_RADIO'; exit 20; }
+  printf '%s\n' "$REV" | grep -qi 'boardid 0x7e9' || { echo 'FAIL_WL1_BOARDID_MISMATCH'; exit 21; }
+  echo 'ERO1_WL1_IDENTITY=PASS'
+LINE 52
+  echo 'ERO1_WL1_IDENTITY=PASS'
+  
+> section 'APPLY ORIGINAL OEM KERNEL NVRAM CALIBRATION IN VOLATILE MEMORY'
+  echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+  run_oem nvram kernelset "$CAL"
+LINE 53
+  
+  section 'APPLY ORIGINAL OEM KERNEL NVRAM CALIBRATION IN VOLATILE MEMORY'
+> echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+  run_oem nvram kernelset "$CAL"
+  KERNELSET_RC=$?
+LINE 54
+  section 'APPLY ORIGINAL OEM KERNEL NVRAM CALIBRATION IN VOLATILE MEMORY'
+  echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+> run_oem nvram kernelset "$CAL"
+  KERNELSET_RC=$?
+  echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+LINE 55
+  echo 'Executing OEM hndnvram.sh equivalent: nvram kernelset <verified 405-entry file>'
+  run_oem nvram kernelset "$CAL"
+> KERNELSET_RC=$?
+  echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+  [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+LINE 56
+  run_oem nvram kernelset "$CAL"
+  KERNELSET_RC=$?
+> echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+  [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+LINE 57
+  KERNELSET_RC=$?
+  echo "KERNELSET_COMMAND_EXIT=$KERNELSET_RC"
+> [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+    value=$(run_oem nvram get "$key" | tr -d '\r')
+LINE 59
+  [ "$KERNELSET_RC" -eq 0 ] || { echo 'FAIL_KERNELSET_COMMAND'; exit 22; }
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+>   value=$(run_oem nvram get "$key" | tr -d '\r')
+    [ -n "$value" ] || { echo "FAIL_KERNELSET_VALUE_EMPTY=$key"; exit 23; }
+    case "$key" in
+LINE 60
+  for key in boardtype boardnum boardrev sb/1/devid sb/1/pa2ga0 0:devid 0:boardtype; do
+    value=$(run_oem nvram get "$key" | tr -d '\r')
+>   [ -n "$value" ] || { echo "FAIL_KERNELSET_VALUE_EMPTY=$key"; exit 23; }
+    case "$key" in
+      boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+LINE 62
+    [ -n "$value" ] || { echo "FAIL_KERNELSET_VALUE_EMPTY=$key"; exit 23; }
+    case "$key" in
+>     boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+      boardnum) [ "$value" = '1105' ] || { echo 'FAIL_KERNELSET_BOARDNUM'; exit 25; } ;;
+      boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+LINE 63
+    case "$key" in
+      boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+>     boardnum) [ "$value" = '1105' ] || { echo 'FAIL_KERNELSET_BOARDNUM'; exit 25; } ;;
+      boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+      sb/1/devid)
+LINE 64
+      boardtype) [ "$value" = '0x07e9' ] || { echo 'FAIL_KERNELSET_BOARDTYPE'; exit 24; } ;;
+      boardnum) [ "$value" = '1105' ] || { echo 'FAIL_KERNELSET_BOARDNUM'; exit 25; } ;;
+>     boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+      sb/1/devid)
+        # NVRAM reports the valid value as 0x43C7 (lowercase x).
+LINE 66
+      boardrev) [ "$value" = '0x1206' ] || { echo 'FAIL_KERNELSET_BOARDREV'; exit 26; } ;;
+      sb/1/devid)
+>       # NVRAM reports the valid value as 0x43C7 (lowercase x).
+        # Normalize hexadecimal A-F only; do not uppercase the x prefix.
+        value_norm=$(printf '%s' "$value" | tr 'A-F' 'a-f')
+LINE 69
+        # Normalize hexadecimal A-F only; do not uppercase the x prefix.
+        value_norm=$(printf '%s' "$value" | tr 'A-F' 'a-f')
+>       [ "$value_norm" = '0x43c7' ] || { echo "FAIL_KERNELSET_SB1_DEVID=$value"; exit 27; }
+        echo "SB1_DEVID_MATCH=$value_norm"
+        ;;
+LINE 76
+  done
+  echo 'FACTORY_CALIBRATION_RUNTIME_LOAD=PASS'
+> MAC_AFTER_KERNELSET=$(cat /sys/class/net/wl1/address)
+  [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+  echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+LINE 77
+  echo 'FACTORY_CALIBRATION_RUNTIME_LOAD=PASS'
+  MAC_AFTER_KERNELSET=$(cat /sys/class/net/wl1/address)
+> [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+  echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+  # The 405-entry calibration subset intentionally excludes radio MAC entries
+LINE 78
+  MAC_AFTER_KERNELSET=$(cat /sys/class/net/wl1/address)
+  [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+> echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+  # The 405-entry calibration subset intentionally excludes radio MAC entries
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+LINE 79
+  [ "$MAC_AFTER_KERNELSET" = "$MAC_BEFORE" ] || { echo 'FAIL_WL1_MAC_CHANGED_BY_KERNELSET'; exit 28; }
+  echo 'WL1_MAC_PRESERVED_AFTER_KERNELSET=PASS'
+> # The 405-entry calibration subset intentionally excludes radio MAC entries
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+  run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+LINE 81
+  # The 405-entry calibration subset intentionally excludes radio MAC entries
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+> run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+  run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+  CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+LINE 82
+  # and the two regulatory selectors. Restore only the exact wl1 factory selectors.
+  run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+> run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+  CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+  REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+LINE 83
+  run_oem nvram set 'sb/1/ccode=US' || { echo 'FAIL_SET_FACTORY_COUNTRY_CODE'; exit 29; }
+  run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+> CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+  REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+  [ "$CCODE" = 'US' ] && [ "$REGREV" = '0' ] || { echo 'FAIL_FACTORY_REGULATORY_PROFILE'; exit 29; }
+LINE 84
+  run_oem nvram set 'sb/1/regrev=0' || { echo 'FAIL_SET_FACTORY_REGREV'; exit 29; }
+  CCODE=$(run_oem nvram get sb/1/ccode | tr -d '\r')
+> REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+  [ "$CCODE" = 'US' ] && [ "$REGREV" = '0' ] || { echo 'FAIL_FACTORY_REGULATORY_PROFILE'; exit 29; }
+  echo 'WL1_FACTORY_REGULATORY_PROFILE=US/0 (from original factory kernel_nvram.setting)'
+LINE 86
+  REGREV=$(run_oem nvram get sb/1/regrev | tr -d '\r')
+  [ "$CCODE" = 'US' ] && [ "$REGREV" = '0' ] || { echo 'FAIL_FACTORY_REGULATORY_PROFILE'; exit 29; }
+> echo 'WL1_FACTORY_REGULATORY_PROFILE=US/0 (from original factory kernel_nvram.setting)'
+  
+  section 'CREATE TEMPORARY WPA2 TEST PROFILE IN RAM ONLY'
+LINE 89
+  
+  section 'CREATE TEMPORARY WPA2 TEST PROFILE IN RAM ONLY'
+> run_oem nvram set 'wl1_bss_enabled=1' || exit 30
+  run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+LINE 90
+  section 'CREATE TEMPORARY WPA2 TEST PROFILE IN RAM ONLY'
+  run_oem nvram set 'wl1_bss_enabled=1' || exit 30
+> run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+LINE 91
+  run_oem nvram set 'wl1_bss_enabled=1' || exit 30
+  run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+> run_oem nvram set 'wl1_wsec=4' || exit 30
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+LINE 92
+  run_oem nvram set "wl1_ssid=$TEST_SSID" || exit 30
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+> run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+LINE 93
+  run_oem nvram set 'wl1_wsec=4' || exit 30
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+> run_oem nvram set 'wl1_akm=psk2' || exit 30
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+LINE 94
+  run_oem nvram set 'wl1_wpa_auth=0x80' || exit 30
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+> run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+  run_oem nvram set 'wl1_auth=0' || exit 30
+LINE 95
+  run_oem nvram set 'wl1_akm=psk2' || exit 30
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+> run_oem nvram set 'wl1_crypto=aes' || exit 30
+  run_oem nvram set 'wl1_auth=0' || exit 30
+  run_oem nvram set 'wl1_channel=6' || exit 30
+LINE 96
+  run_oem nvram set "wl1_wpa_psk=$TEST_PSK" || exit 30
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+> run_oem nvram set 'wl1_auth=0' || exit 30
+  run_oem nvram set 'wl1_channel=6' || exit 30
+  run_oem nvram set 'wl1_radio=1' || exit 30
+LINE 97
+  run_oem nvram set 'wl1_crypto=aes' || exit 30
+  run_oem nvram set 'wl1_auth=0' || exit 30
+> run_oem nvram set 'wl1_channel=6' || exit 30
+  run_oem nvram set 'wl1_radio=1' || exit 30
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+LINE 98
+  run_oem nvram set 'wl1_auth=0' || exit 30
+  run_oem nvram set 'wl1_channel=6' || exit 30
+> run_oem nvram set 'wl1_radio=1' || exit 30
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+  run_oem nvram set 'wl1_closed=0' || exit 30
+LINE 99
+  run_oem nvram set 'wl1_channel=6' || exit 30
+  run_oem nvram set 'wl1_radio=1' || exit 30
+> run_oem nvram set 'wl1_mode=ap' || exit 30
+  run_oem nvram set 'wl1_closed=0' || exit 30
+  run_oem nvram set 'wl1_ap=1' || exit 30
+LINE 100
+  run_oem nvram set 'wl1_radio=1' || exit 30
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+> run_oem nvram set 'wl1_closed=0' || exit 30
+  run_oem nvram set 'wl1_ap=1' || exit 30
+  run_oem nvram set 'wl1_infra=1' || exit 30
+LINE 101
+  run_oem nvram set 'wl1_mode=ap' || exit 30
+  run_oem nvram set 'wl1_closed=0' || exit 30
+> run_oem nvram set 'wl1_ap=1' || exit 30
+  run_oem nvram set 'wl1_infra=1' || exit 30
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+LINE 102
+  run_oem nvram set 'wl1_closed=0' || exit 30
+  run_oem nvram set 'wl1_ap=1' || exit 30
+> run_oem nvram set 'wl1_infra=1' || exit 30
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+  run_oem nvram set 'wl1_wme=on' || exit 30
+LINE 103
+  run_oem nvram set 'wl1_ap=1' || exit 30
+  run_oem nvram set 'wl1_infra=1' || exit 30
+> run_oem nvram set 'wl1_ifname=wl1' || exit 30
+  run_oem nvram set 'wl1_wme=on' || exit 30
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+LINE 104
+  run_oem nvram set 'wl1_infra=1' || exit 30
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+> run_oem nvram set 'wl1_wme=on' || exit 30
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+LINE 105
+  run_oem nvram set 'wl1_ifname=wl1' || exit 30
+  run_oem nvram set 'wl1_wme=on' || exit 30
+> BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+LINE 106
+  run_oem nvram set 'wl1_wme=on' || exit 30
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+> SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+LINE 107
+  BSS=$(run_oem nvram get wl1_bss_enabled | tr -d '\r')
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+> WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+LINE 108
+  SSID=$(run_oem nvram get wl1_ssid | tr -d '\r')
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+> WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+  PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+LINE 109
+  WSEC=$(run_oem nvram get wl1_wsec | tr -d '\r')
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+> AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+  PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+  [ "$BSS" = 1 ] && [ "$SSID" = "$TEST_SSID" ] && [ "$WSEC" = 4 ] && [ "$WPA" = '0x80' ] && [ "$AKM" = 'psk2' ] && [ "${#PSK}" -ge 8 ] && [ "$PSK" = "$TEST_PSK" ] || { echo 'FAIL_TEMPORARY_WPA2_PROFILE_VALIDATION'; exit 31; }
+LINE 110
+  WPA=$(run_oem nvram get wl1_wpa_auth | tr -d '\r')
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+> PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+  [ "$BSS" = 1 ] && [ "$SSID" = "$TEST_SSID" ] && [ "$WSEC" = 4 ] && [ "$WPA" = '0x80' ] && [ "$AKM" = 'psk2' ] && [ "${#PSK}" -ge 8 ] && [ "$PSK" = "$TEST_PSK" ] || { echo 'FAIL_TEMPORARY_WPA2_PROFILE_VALIDATION'; exit 31; }
+  unset PSK
+LINE 111
+  AKM=$(run_oem nvram get wl1_akm | tr -d '\r')
+  PSK=$(run_oem nvram get wl1_wpa_psk | tr -d '\r')
+> [ "$BSS" = 1 ] && [ "$SSID" = "$TEST_SSID" ] && [ "$WSEC" = 4 ] && [ "$WPA" = '0x80' ] && [ "$AKM" = 'psk2' ] && [ "${#PSK}" -ge 8 ] && [ "$PSK" = "$TEST_PSK" ] || { echo 'FAIL_TEMPORARY_WPA2_PROFILE_VALIDATION'; exit 31; }
+  unset PSK
+  printf 'TEMP_SSID=%s\nTEMP_SECURITY=WPA2-PSK-AES\nTEMP_PSK_PRESENT=YES (value not written to report)\n' "$TEST_SSID"
+LINE 115
+  printf 'TEMP_SSID=%s\nTEMP_SECURITY=WPA2-PSK-AES\nTEMP_PSK_PRESENT=YES (value not written to report)\n' "$TEST_SSID"
+  
+> section 'ENABLE WL1 WITH COMMIT GUARD ACTIVE'
+  echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+  run_oem wlconf wl1 up
+LINE 116
+  
+  section 'ENABLE WL1 WITH COMMIT GUARD ACTIVE'
+> echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+  run_oem wlconf wl1 up
+  WLCONF_RC=$?
+LINE 117
+  section 'ENABLE WL1 WITH COMMIT GUARD ACTIVE'
+  echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+> run_oem wlconf wl1 up
+  WLCONF_RC=$?
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+LINE 118
+  echo 'The wlconf call runs with NVRAM commit/save/restart interposers active.'
+  run_oem wlconf wl1 up
+> WLCONF_RC=$?
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+LINE 119
+  run_oem wlconf wl1 up
+  WLCONF_RC=$?
+> echo "WLCONF_UP_EXIT=$WLCONF_RC"
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+  run_oem wlctl -i wl1 radio on
+LINE 120
+  WLCONF_RC=$?
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+> [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+  run_oem wlctl -i wl1 radio on
+  RADIO_ON_RC=$?
+LINE 121
+  echo "WLCONF_UP_EXIT=$WLCONF_RC"
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+> run_oem wlctl -i wl1 radio on
+  RADIO_ON_RC=$?
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+LINE 122
+  [ "$WLCONF_RC" -eq 0 ] || { echo 'FAIL_WLCONF_UP'; exit 32; }
+  run_oem wlctl -i wl1 radio on
+> RADIO_ON_RC=$?
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+  run_oem wlctl -i wl1 up
+LINE 123
+  run_oem wlctl -i wl1 radio on
+  RADIO_ON_RC=$?
+> echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+  run_oem wlctl -i wl1 up
+  WLCTL_UP_RC=$?
+LINE 124
+  RADIO_ON_RC=$?
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+> run_oem wlctl -i wl1 up
+  WLCTL_UP_RC=$?
+  echo "WL1_WLCTL_UP_EXIT=$WLCTL_UP_RC"
+LINE 125
+  echo "WL1_RADIO_ON_EXIT=$RADIO_ON_RC"
+  run_oem wlctl -i wl1 up
+> WLCTL_UP_RC=$?
+  echo "WL1_WLCTL_UP_EXIT=$WLCTL_UP_RC"
+  ifconfig wl1 up 2>&1
+LINE 126
+  run_oem wlctl -i wl1 up
+  WLCTL_UP_RC=$?
+> echo "WL1_WLCTL_UP_EXIT=$WLCTL_UP_RC"
+  ifconfig wl1 up 2>&1
+  IFCONFIG_UP_RC=$?
+LINE 131
+  echo "WL1_IFCONFIG_UP_EXIT=$IFCONFIG_UP_RC"
+  
+> section 'START OEM WPA AUTHENTICATION SERVICES (EXACT OEM CLI / RAM FOREGROUND)'
+  # A stale PID must never be mistaken for the requested daemon. Check that the
+  # live /proc command line points at the exact staged OEM executable.
+LINE 139
+    tr '\000' ' ' <"/proc/$_pid/cmdline" 2>/dev/null | grep -Fq "$BASE/bin/$_name"
+  }
+> start_oem_background() {
+    # The SSH test session remains active while these jobs run; no nohup/setsid
+    # utility is required. exec preserves the background PID for /proc checks.
+LINE 141
+  start_oem_background() {
+    # The SSH test session remains active while these jobs run; no nohup/setsid
+>   # utility is required. exec preserves the background PID for /proc checks.
+    cd /
+    exec "$RUN" "$@"
+LINE 146
+  }
+  
+> EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+  NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+  EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+LINE 147
+  
+  EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+> NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+  EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+  NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+LINE 148
+  EAPD_LOG=/tmp/ERO1-RAM-WL1-EAPD.log
+  NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+> EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+  NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+  
+LINE 149
+  NAS_LOG=/tmp/ERO1-RAM-WL1-NAS.log
+  EAPD_PIDFILE=/tmp/ERO1-RAM-WL1-EAPD.launch.pid
+> NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+  
+  # This OEM eapd binary has no foreground option. The RAM-only interposer
+LINE 151
+  NAS_PIDFILE=/tmp/ERO1-RAM-WL1-NAS.launch.pid
+  
+> # This OEM eapd binary has no foreground option. The RAM-only interposer
+  # overrides daemon() to return success without forking; the runner backgrounds
+  # the process itself and captures its output.
+LINE 152
+  
+  # This OEM eapd binary has no foreground option. The RAM-only interposer
+> # overrides daemon() to return success without forking; the runner backgrounds
+  # the process itself and captures its output.
+  EAPD_RUNNING=NO
+LINE 154
+  # overrides daemon() to return success without forking; the runner backgrounds
+  # the process itself and captures its output.
+> EAPD_RUNNING=NO
+  if [ -s "$EAPD_PIDFILE" ]; then
+    OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+LINE 155
+  # the process itself and captures its output.
+  EAPD_RUNNING=NO
+> if [ -s "$EAPD_PIDFILE" ]; then
+    OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+LINE 156
+  EAPD_RUNNING=NO
+  if [ -s "$EAPD_PIDFILE" ]; then
+>   OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+  fi
+LINE 157
+  if [ -s "$EAPD_PIDFILE" ]; then
+    OLD_EAPD=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+  fi
+  if [ "$EAPD_RUNNING" = NO ]; then
+LINE 159
+    if [ -n "$OLD_EAPD" ] && kill -0 "$OLD_EAPD" 2>/dev/null && proc_is_oem "$OLD_EAPD" eapd; then EAPD_RUNNING=YES; fi
+  fi
+> if [ "$EAPD_RUNNING" = NO ]; then
+    rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+    start_oem_background eapd >"$EAPD_LOG" 2>&1 </dev/null &
+LINE 160
+  fi
+  if [ "$EAPD_RUNNING" = NO ]; then
+>   rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+    start_oem_background eapd >"$EAPD_LOG" 2>&1 </dev/null &
+    EAPD_LAUNCH_PID=$!
+LINE 161
+  if [ "$EAPD_RUNNING" = NO ]; then
+    rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+>   start_oem_background eapd >"$EAPD_LOG" 2>&1 </dev/null &
+    EAPD_LAUNCH_PID=$!
+    echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+LINE 162
+    rm -f "$EAPD_LOG" "$EAPD_PIDFILE"
+    start_oem_background eapd >"$EAPD_LOG" 2>&1 </dev/null &
+>   EAPD_LAUNCH_PID=$!
+    echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+    echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+LINE 163
+    start_oem_background eapd >"$EAPD_LOG" 2>&1 </dev/null &
+    EAPD_LAUNCH_PID=$!
+>   echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+    echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+  fi
+LINE 164
+    EAPD_LAUNCH_PID=$!
+    echo "$EAPD_LAUNCH_PID" >"$EAPD_PIDFILE"
+>   echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+  fi
+  EAPD_TRY=0
+LINE 166
+    echo "EAPD_LAUNCH_PID=$EAPD_LAUNCH_PID"
+  fi
+> EAPD_TRY=0
+  while [ "$EAPD_TRY" -lt 6 ]; do
+    EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+LINE 167
+  fi
+  EAPD_TRY=0
+> while [ "$EAPD_TRY" -lt 6 ]; do
+    EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then EAPD_RUNNING=YES; break; fi
+LINE 168
+  EAPD_TRY=0
+  while [ "$EAPD_TRY" -lt 6 ]; do
+>   EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then EAPD_RUNNING=YES; break; fi
+    EAPD_RUNNING=NO
+LINE 169
+  while [ "$EAPD_TRY" -lt 6 ]; do
+    EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then EAPD_RUNNING=YES; break; fi
+    EAPD_RUNNING=NO
+    EAPD_TRY=$((EAPD_TRY + 1))
+LINE 170
+    EAPD_PID=$(cat "$EAPD_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then EAPD_RUNNING=YES; break; fi
+>   EAPD_RUNNING=NO
+    EAPD_TRY=$((EAPD_TRY + 1))
+    sleep 1
+LINE 171
+    if [ -n "$EAPD_PID" ] && kill -0 "$EAPD_PID" 2>/dev/null && proc_is_oem "$EAPD_PID" eapd; then EAPD_RUNNING=YES; break; fi
+    EAPD_RUNNING=NO
+>   EAPD_TRY=$((EAPD_TRY + 1))
+    sleep 1
+  done
+LINE 174
+    sleep 1
+  done
+> if [ "$EAPD_RUNNING" = NO ]; then
+    EAPD_EXIT=UNKNOWN
+    if [ -n "${EAPD_LAUNCH_PID:-}" ]; then wait "$EAPD_LAUNCH_PID" 2>/dev/null; EAPD_EXIT=$?; fi
+LINE 175
+  done
+  if [ "$EAPD_RUNNING" = NO ]; then
+>   EAPD_EXIT=UNKNOWN
+    if [ -n "${EAPD_LAUNCH_PID:-}" ]; then wait "$EAPD_LAUNCH_PID" 2>/dev/null; EAPD_EXIT=$?; fi
+    echo "EAPD_EXIT=$EAPD_EXIT"
+LINE 176
+  if [ "$EAPD_RUNNING" = NO ]; then
+    EAPD_EXIT=UNKNOWN
+>   if [ -n "${EAPD_LAUNCH_PID:-}" ]; then wait "$EAPD_LAUNCH_PID" 2>/dev/null; EAPD_EXIT=$?; fi
+    echo "EAPD_EXIT=$EAPD_EXIT"
+  fi
+LINE 177
+    EAPD_EXIT=UNKNOWN
+    if [ -n "${EAPD_LAUNCH_PID:-}" ]; then wait "$EAPD_LAUNCH_PID" 2>/dev/null; EAPD_EXIT=$?; fi
+>   echo "EAPD_EXIT=$EAPD_EXIT"
+  fi
+  echo "EAPD_PROCESS=$EAPD_RUNNING"
+LINE 179
+    echo "EAPD_EXIT=$EAPD_EXIT"
+  fi
+> echo "EAPD_PROCESS=$EAPD_RUNNING"
+  
+  # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+LINE 181
+  echo "EAPD_PROCESS=$EAPD_RUNNING"
+  
+> # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+  # getopt table. The -F option sets its foreground flag, skipping daemon().
+  # Use the vendor-supported arguments and let this runner own the background
+LINE 182
+  
+  # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+> # getopt table. The -F option sets its foreground flag, skipping daemon().
+  # Use the vendor-supported arguments and let this runner own the background
+  # PID; no PID-file option is passed to NAS.
+LINE 183
+  # Static inspection of this exact NAS ELF confirmed that -P is NOT in its
+  # getopt table. The -F option sets its foreground flag, skipping daemon().
+> # Use the vendor-supported arguments and let this runner own the background
+  # PID; no PID-file option is passed to NAS.
+  NAS_RUNNING=NO
+LINE 184
+  # getopt table. The -F option sets its foreground flag, skipping daemon().
+  # Use the vendor-supported arguments and let this runner own the background
+> # PID; no PID-file option is passed to NAS.
+  NAS_RUNNING=NO
+  if [ -s "$NAS_PIDFILE" ]; then
+LINE 185
+  # Use the vendor-supported arguments and let this runner own the background
+  # PID; no PID-file option is passed to NAS.
+> NAS_RUNNING=NO
+  if [ -s "$NAS_PIDFILE" ]; then
+    OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+LINE 186
+  # PID; no PID-file option is passed to NAS.
+  NAS_RUNNING=NO
+> if [ -s "$NAS_PIDFILE" ]; then
+    OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+LINE 187
+  NAS_RUNNING=NO
+  if [ -s "$NAS_PIDFILE" ]; then
+>   OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+  fi
+LINE 188
+  if [ -s "$NAS_PIDFILE" ]; then
+    OLD_NAS=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+  fi
+  if [ "$NAS_RUNNING" = NO ]; then
+LINE 190
+    if [ -n "$OLD_NAS" ] && kill -0 "$OLD_NAS" 2>/dev/null && proc_is_oem "$OLD_NAS" nas; then NAS_RUNNING=YES; fi
+  fi
+> if [ "$NAS_RUNNING" = NO ]; then
+    rm -f "$NAS_LOG" "$NAS_PIDFILE"
+    start_oem_background nas -F -H 34954 -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+LINE 191
+  fi
+  if [ "$NAS_RUNNING" = NO ]; then
+>   rm -f "$NAS_LOG" "$NAS_PIDFILE"
+    start_oem_background nas -F -H 34954 -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+    NAS_LAUNCH_PID=$!
+LINE 192
+  if [ "$NAS_RUNNING" = NO ]; then
+    rm -f "$NAS_LOG" "$NAS_PIDFILE"
+>   start_oem_background nas -F -H 34954 -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+    NAS_LAUNCH_PID=$!
+    echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+LINE 193
+    rm -f "$NAS_LOG" "$NAS_PIDFILE"
+    start_oem_background nas -F -H 34954 -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+>   NAS_LAUNCH_PID=$!
+    echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+    echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+LINE 194
+    start_oem_background nas -F -H 34954 -i wl1 -A -m 128 -w 4 -s "$TEST_SSID" -g 3600 -k "$TEST_PSK" >"$NAS_LOG" 2>&1 </dev/null &
+    NAS_LAUNCH_PID=$!
+>   echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+    echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+  fi
+LINE 195
+    NAS_LAUNCH_PID=$!
+    echo "$NAS_LAUNCH_PID" >"$NAS_PIDFILE"
+>   echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+  fi
+  NAS_TRY=0
+LINE 197
+    echo "NAS_LAUNCH_PID=$NAS_LAUNCH_PID"
+  fi
+> NAS_TRY=0
+  while [ "$NAS_TRY" -lt 6 ]; do
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+LINE 198
+  fi
+  NAS_TRY=0
+> while [ "$NAS_TRY" -lt 6 ]; do
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then NAS_RUNNING=YES; break; fi
+LINE 199
+  NAS_TRY=0
+  while [ "$NAS_TRY" -lt 6 ]; do
+>   NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then NAS_RUNNING=YES; break; fi
+    NAS_RUNNING=NO
+LINE 200
+  while [ "$NAS_TRY" -lt 6 ]; do
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+>   if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then NAS_RUNNING=YES; break; fi
+    NAS_RUNNING=NO
+    NAS_TRY=$((NAS_TRY + 1))
+LINE 201
+    NAS_PID=$(cat "$NAS_PIDFILE" 2>/dev/null | tr -cd '0-9')
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then NAS_RUNNING=YES; break; fi
+>   NAS_RUNNING=NO
+    NAS_TRY=$((NAS_TRY + 1))
+    sleep 1
+LINE 202
+    if [ -n "$NAS_PID" ] && kill -0 "$NAS_PID" 2>/dev/null && proc_is_oem "$NAS_PID" nas; then NAS_RUNNING=YES; break; fi
+    NAS_RUNNING=NO
+>   NAS_TRY=$((NAS_TRY + 1))
+    sleep 1
+  done
+LINE 205
+    sleep 1
+  done
+> if [ "$NAS_RUNNING" = NO ]; then
+    NAS_EXIT=UNKNOWN
+    if [ -n "${NAS_LAUNCH_PID:-}" ]; then wait "$NAS_LAUNCH_PID" 2>/dev/null; NAS_EXIT=$?; fi
+LINE 206
+  done
+  if [ "$NAS_RUNNING" = NO ]; then
+>   NAS_EXIT=UNKNOWN
+    if [ -n "${NAS_LAUNCH_PID:-}" ]; then wait "$NAS_LAUNCH_PID" 2>/dev/null; NAS_EXIT=$?; fi
+    echo "NAS_EXIT=$NAS_EXIT"
+LINE 207
+  if [ "$NAS_RUNNING" = NO ]; then
+    NAS_EXIT=UNKNOWN
+>   if [ -n "${NAS_LAUNCH_PID:-}" ]; then wait "$NAS_LAUNCH_PID" 2>/dev/null; NAS_EXIT=$?; fi
+    echo "NAS_EXIT=$NAS_EXIT"
+  fi
+LINE 208
+    NAS_EXIT=UNKNOWN
+    if [ -n "${NAS_LAUNCH_PID:-}" ]; then wait "$NAS_LAUNCH_PID" 2>/dev/null; NAS_EXIT=$?; fi
+>   echo "NAS_EXIT=$NAS_EXIT"
+  fi
+  echo "NAS_PROCESS=$NAS_RUNNING"
+LINE 210
+    echo "NAS_EXIT=$NAS_EXIT"
+  fi
+> echo "NAS_PROCESS=$NAS_RUNNING"
+  
+  # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+LINE 212
+  echo "NAS_PROCESS=$NAS_RUNNING"
+  
+> # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+  # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+LINE 213
+  
+  # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+> # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+    run_oem wlctl -i wl1 ap 1
+LINE 214
+  # wlconf intentionally leaves WPA AP BSS for NAS to activate. Only after both
+  # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+> if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+    run_oem wlctl -i wl1 ap 1
+    WL1_AP_MODE_RC=$?
+LINE 215
+  # exact OEM daemons are still alive do we request AP mode and BSS-up on wl1.
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ]; then
+>   run_oem wlctl -i wl1 ap 1
+    WL1_AP_MODE_RC=$?
+    echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+LINE 218
+    WL1_AP_MODE_RC=$?
+    echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+>   run_oem wlctl -i wl1 bss up
+    WL1_BSS_UP_RC=$?
+    echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+LINE 219
+    echo "WL1_AP_MODE_EXIT=$WL1_AP_MODE_RC"
+    run_oem wlctl -i wl1 bss up
+>   WL1_BSS_UP_RC=$?
+    echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+  else
+LINE 220
+    run_oem wlctl -i wl1 bss up
+    WL1_BSS_UP_RC=$?
+>   echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+  else
+    echo 'WL1_BSS_UP_SKIPPED_AUTH_DAEMONS_NOT_READY'
+LINE 222
+    echo "WL1_BSS_UP_COMMAND_EXIT=$WL1_BSS_UP_RC"
+  else
+>   echo 'WL1_BSS_UP_SKIPPED_AUTH_DAEMONS_NOT_READY'
+  fi
+  sleep 2
+LINE 227
+  
+  section 'FINAL WL1 STATUS'
+> run_oem wlctl -i wl1 revinfo
+  WL1_STATUS=$(run_oem wlctl -i wl1 status)
+  printf '%s\n' "$WL1_STATUS"
+LINE 228
+  section 'FINAL WL1 STATUS'
+  run_oem wlctl -i wl1 revinfo
+> WL1_STATUS=$(run_oem wlctl -i wl1 status)
+  printf '%s\n' "$WL1_STATUS"
+  WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+LINE 230
+  WL1_STATUS=$(run_oem wlctl -i wl1 status)
+  printf '%s\n' "$WL1_STATUS"
+> WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+  echo "WL1_ISUP_VALUE=$WL1_ISUP"
+  WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+LINE 232
+  WL1_ISUP=$(run_oem wlctl -i wl1 isup)
+  echo "WL1_ISUP_VALUE=$WL1_ISUP"
+> WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+  echo "WL1_RADIO_VALUE=$WL1_RADIO"
+  WL1_BSS=$(run_oem wlctl -i wl1 bss)
+LINE 233
+  echo "WL1_ISUP_VALUE=$WL1_ISUP"
+  WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+> echo "WL1_RADIO_VALUE=$WL1_RADIO"
+  WL1_BSS=$(run_oem wlctl -i wl1 bss)
+  echo "WL1_BSS_VALUE=$WL1_BSS"
+LINE 234
+  WL1_RADIO=$(run_oem wlctl -i wl1 radio)
+  echo "WL1_RADIO_VALUE=$WL1_RADIO"
+> WL1_BSS=$(run_oem wlctl -i wl1 bss)
+  echo "WL1_BSS_VALUE=$WL1_BSS"
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+LINE 235
+  echo "WL1_RADIO_VALUE=$WL1_RADIO"
+  WL1_BSS=$(run_oem wlctl -i wl1 bss)
+> echo "WL1_BSS_VALUE=$WL1_BSS"
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+  echo "WL1_BSSID=$WL1_BSSID"
+LINE 236
+  WL1_BSS=$(run_oem wlctl -i wl1 bss)
+  echo "WL1_BSS_VALUE=$WL1_BSS"
+> WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+  echo "WL1_BSSID=$WL1_BSSID"
+  run_oem wlctl -i wl1 channel
+LINE 237
+  echo "WL1_BSS_VALUE=$WL1_BSS"
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+> echo "WL1_BSSID=$WL1_BSSID"
+  run_oem wlctl -i wl1 channel
+  run_oem wlctl -i wl1 chanspec
+LINE 238
+  WL1_BSSID=$(printf '%s\n' "$WL1_STATUS" | sed -n 's/^BSSID: *\([^ ]*\).*/\1/p' | head -1)
+  echo "WL1_BSSID=$WL1_BSSID"
+> run_oem wlctl -i wl1 channel
+  run_oem wlctl -i wl1 chanspec
+  run_oem wlctl -i wl1 ssid
+LINE 239
+  echo "WL1_BSSID=$WL1_BSSID"
+  run_oem wlctl -i wl1 channel
+> run_oem wlctl -i wl1 chanspec
+  run_oem wlctl -i wl1 ssid
+  ifconfig wl1 2>&1
+LINE 240
+  run_oem wlctl -i wl1 channel
+  run_oem wlctl -i wl1 chanspec
+> run_oem wlctl -i wl1 ssid
+  ifconfig wl1 2>&1
+  cat /sys/class/net/wl1/operstate 2>/dev/null | sed 's/^/WL1_OPERSTATE=/' || true
+LINE 259
+  
+  section 'SAFETY RESULT'
+> if grep -h -q 'RAM_GUARD_BLOCKED' "$LOG" "$EAPD_LOG" "$NAS_LOG" 2>/dev/null; then echo 'NVRAM_COMMIT_ATTEMPTS=BLOCKED_BY_INTERPOSER'; else echo 'NVRAM_COMMIT_ATTEMPTS=NONE_OBSERVED'; fi
+  echo 'PERSISTENT_NVRAM_COMMIT=BLOCKED'
+  echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+LINE 260
+  section 'SAFETY RESULT'
+  if grep -h -q 'RAM_GUARD_BLOCKED' "$LOG" "$EAPD_LOG" "$NAS_LOG" 2>/dev/null; then echo 'NVRAM_COMMIT_ATTEMPTS=BLOCKED_BY_INTERPOSER'; else echo 'NVRAM_COMMIT_ATTEMPTS=NONE_OBSERVED'; fi
+> echo 'PERSISTENT_NVRAM_COMMIT=BLOCKED'
+  echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+  echo 'MODULE_LOAD_UNLOAD=NONE'
+LINE 263
+  echo 'NAND_MTD_UBI_OPERATIONS=NONE'
+  echo 'MODULE_LOAD_UNLOAD=NONE'
+> echo 'REBOOT_OR_CFE=NONE'
+  echo 'MAC_REWRITES=NONE'
+  echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+LINE 266
+  echo 'MAC_REWRITES=NONE'
+  echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+> echo 'RADIO_TOUCHED=wl1_ONLY'
+  if [ "$WL1_ISUP" = 1 ] && [ "$RADIO_ON_RC" -eq 0 ] && [ "$WLCTL_UP_RC" -eq 0 ]; then
+    echo 'WL1_DRIVER_UP=PASS'
+LINE 267
+  echo 'CALIBRATION_SOURCE=VERIFIED_FACTORY_405_ENTRY_TABLE'
+  echo 'RADIO_TOUCHED=wl1_ONLY'
+> if [ "$WL1_ISUP" = 1 ] && [ "$RADIO_ON_RC" -eq 0 ] && [ "$WLCTL_UP_RC" -eq 0 ]; then
+    echo 'WL1_DRIVER_UP=PASS'
+  else
+LINE 272
+    echo 'WL1_DRIVER_UP=NOT_CONFIRMED'
+  fi
+> echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+  echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ] && [ "$WL1_ISUP" = 1 ] && [ "$WL1_BSS" = up ] && [ -n "$WL1_BSSID" ] && [ "$WL1_BSSID" != '00:00:00:00:00:00' ]; then
+LINE 273
+  fi
+  echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+> echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+  if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ] && [ "$WL1_ISUP" = 1 ] && [ "$WL1_BSS" = up ] && [ -n "$WL1_BSSID" ] && [ "$WL1_BSSID" != '00:00:00:00:00:00' ]; then
+    echo 'WL1_SECURE_AP_STATE=READY'
+LINE 274
+  echo "WPA2_EAPD_PROCESS=$EAPD_RUNNING"
+  echo "WPA2_NAS_PROCESS=$NAS_RUNNING"
+> if [ "$EAPD_RUNNING" = YES ] && [ "$NAS_RUNNING" = YES ] && [ "$WL1_ISUP" = 1 ] && [ "$WL1_BSS" = up ] && [ -n "$WL1_BSSID" ] && [ "$WL1_BSSID" != '00:00:00:00:00:00' ]; then
+    echo 'WL1_SECURE_AP_STATE=READY'
+  else
+LINE 279
+    echo 'WL1_SECURE_AP_STATE=NOT_CONFIRMED'
+  fi
+> [ -f /tmp/ERO1-RAM-WL1-EAPD.log ] && { echo 'EAPD_LOG_TAIL:'; tail -25 /tmp/ERO1-RAM-WL1-EAPD.log; }
+  [ -f /tmp/ERO1-RAM-WL1-NAS.log ] && { echo 'NAS_LOG_TAIL:'; tail -35 /tmp/ERO1-RAM-WL1-NAS.log; }
+  echo 'RESULT=WL1_RAM_WPA2_AP_TEST_COMPLETE'
+LINE 280
+  fi
+  [ -f /tmp/ERO1-RAM-WL1-EAPD.log ] && { echo 'EAPD_LOG_TAIL:'; tail -25 /tmp/ERO1-RAM-WL1-EAPD.log; }
+> [ -f /tmp/ERO1-RAM-WL1-NAS.log ] && { echo 'NAS_LOG_TAIL:'; tail -35 /tmp/ERO1-RAM-WL1-NAS.log; }
+  echo 'RESULT=WL1_RAM_WPA2_AP_TEST_COMPLETE'
+  echo "LOG=$LOG"
+
+========== OEM RUNNER ==========
+ORIGINAL: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\run-oem.sh
+ALTERNATE: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\run-oem.sh
+ORIGINAL SHA256: 13a3775591acf96d0323ec6a0a126ca4a0f8574c848378ace1c31476b40c22a4
+ALTERNATE SHA256: 7d88136a4f6fc5026dbbe706b790c1f652b2371d6940b10c84194eecc33e4907
+ORIGINAL LINES: 55
+ALTERNATE LINES: 55
+----- ONLY THE DIFFERENCES -----
+=>           boardtype|boardnum|boardrev|sb/1/devid|sb/1/boardflags|sb/1/pa2ga0|sb/1/ccode|sb/1/regrev|0:devid|0:boardtype|wl1_bss_enabled|wl1_ssid|wl1_wsec|wl1_wpa_auth|wl1_akm|wl1_wpa_psk|wl1_crypto|wl1_auth|wl1_channel|wl1_radio|wl1_closed|wl1_mode|wl1_ap|wl1_infra|wl1_ifname|wl1_wme) ;;
+<=           boardtype|boardnum|boardrev|lan_ifname|lan_ifnames|sb/1/devid|sb/1/boardflags|sb/1/pa2ga0|sb/1/ccode|sb/1/regrev|0:devid|0:boardtype|wl1_bss_enabled|wl1_ssid|wl1_wsec|wl1_wpa_auth|wl1_akm|wl1_wpa_psk|wl1_crypto|wl1_auth|wl1_channel|wl1_radio|wl1_closed|wl1_mode|wl1_ap|wl1_infra|wl1_ifname|wl1_wme) ;;
+=>           wl1_bss_enabled=*|wl1_ssid=*|wl1_wsec=*|wl1_wpa_auth=*|wl1_akm=*|wl1_wpa_psk=*|wl1_crypto=*|wl1_auth=*|wl1_channel=*|wl1_radio=*|wl1_mode=*|wl1_closed=*|wl1_ap=*|wl1_infra=*|wl1_ifname=*|wl1_wme=*|sb/1/ccode=*|sb/1/regrev=*) ;;
+<=           wl1_bss_enabled=*|wl1_ssid=*|wl1_wsec=*|wl1_wpa_auth=*|wl1_akm=*|wl1_wpa_psk=*|wl1_crypto=*|wl1_auth=*|wl1_channel=*|wl1_radio=*|wl1_mode=*|wl1_closed=*|wl1_ap=*|wl1_infra=*|wl1_ifname=*|wl1_wme=*|lan_ifname=*|lan_ifnames=*|sb/1/ccode=*|sb/1/regrev=*) ;;
+=>       '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 bss up') ;;
+<=       '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 ap'|'-i wl1 bss up') ;;
+=>     # The exact ERO1 NAS binary rejects -P. Its embedded getopt string
+=>     # accepts -F (foreground), -H, -i, -A, -m, -w, -s, -g and -k.
+=>       '-F -H 34954 -i wl1 -A -m 128 -w 4 -s ERO1-RAM-TEST-2G -g 3600 -k ERO1-RAM-TEST-2026!') ;;
+=>     [ "$#" -eq 0 ] || { echo 'blocked EAPD arguments' >&2; exit 64; }
+<=     # Embedded getopt string: B:g:h:i:I:k:r:K:l:m:N:p:s:t:v:w:d:ADSF
+<=     # Uppercase -H is NOT supported. This test uses only verified options.
+<=       '-F -i wl1 -A -m 128 -w 4 -s ERO1-RAM-TEST-2G -g 3600 -k ERO1-RAM-TEST-2026!') ;;
+<=     case "$*" in '-nas wl1') ;; *) echo 'blocked EAPD invocation; expected OEM selector and interface: -nas wl1' >&2; exit 64 ;; esac
+----- IMPORTANT OPERATIONS IN BOTH VERSIONS -----
+FILE: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\run-oem.sh
+LINE 3
+  #!/bin/sh
+  set -eu
+> BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+  LOADER="$BASE/lib/ld-linux.so.3"
+  GUARD="$BASE/lib/libnvram-commit-guard.so"
+LINE 5
+  BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+  LOADER="$BASE/lib/ld-linux.so.3"
+> GUARD="$BASE/lib/libnvram-commit-guard.so"
+  NAME=${1:-}
+  [ -n "$NAME" ] || { echo 'usage: run-oem.sh nvram|wlctl|wlconf|nas|eapd [args...]' >&2; exit 64; }
+LINE 7
+  GUARD="$BASE/lib/libnvram-commit-guard.so"
+  NAME=${1:-}
+> [ -n "$NAME" ] || { echo 'usage: run-oem.sh nvram|wlctl|wlconf|nas|eapd [args...]' >&2; exit 64; }
+  case "$NAME" in nvram|wlctl|wlconf|nas|eapd) ;; *) echo 'blocked OEM executable' >&2; exit 64 ;; esac
+  shift
+LINE 8
+  NAME=${1:-}
+  [ -n "$NAME" ] || { echo 'usage: run-oem.sh nvram|wlctl|wlconf|nas|eapd [args...]' >&2; exit 64; }
+> case "$NAME" in nvram|wlctl|wlconf|nas|eapd) ;; *) echo 'blocked OEM executable' >&2; exit 64 ;; esac
+  shift
+  case "$NAME" in
+LINE 11
+  shift
+  case "$NAME" in
+>   nvram)
+      case "${1:-}" in
+        get)
+LINE 15
+        get)
+          case "${2:-}" in
+>           boardtype|boardnum|boardrev|lan_ifname|lan_ifnames|sb/1/devid|sb/1/boardflags|sb/1/pa2ga0|sb/1/ccode|sb/1/regrev|0:devid|0:boardtype|wl1_bss_enabled|wl1_ssid|wl1_wsec|wl1_wpa_auth|wl1_akm|wl1_wpa_psk|wl1_crypto|wl1_auth|wl1_channel|wl1_radio|wl1_closed|wl1_mode|wl1_ap|wl1_infra|wl1_ifname|wl1_wme) ;;
+            *) echo 'blocked NVRAM read key' >&2; exit 64 ;;
+          esac
+LINE 16
+          case "${2:-}" in
+            boardtype|boardnum|boardrev|lan_ifname|lan_ifnames|sb/1/devid|sb/1/boardflags|sb/1/pa2ga0|sb/1/ccode|sb/1/regrev|0:devid|0:boardtype|wl1_bss_enabled|wl1_ssid|wl1_wsec|wl1_wpa_auth|wl1_akm|wl1_wpa_psk|wl1_crypto|wl1_auth|wl1_channel|wl1_radio|wl1_closed|wl1_mode|wl1_ap|wl1_infra|wl1_ifname|wl1_wme) ;;
+>           *) echo 'blocked NVRAM read key' >&2; exit 64 ;;
+          esac
+          ;;
+LINE 19
+          esac
+          ;;
+>       kernelset)
+          [ "${2:-}" = "$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt" ] || { echo 'blocked kernelset path' >&2; exit 64; }
+          ;;
+LINE 20
+          ;;
+        kernelset)
+>         [ "${2:-}" = "$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt" ] || { echo 'blocked kernelset path' >&2; exit 64; }
+          ;;
+        set)
+LINE 24
+        set)
+          case "${2:-}" in
+>           wl1_bss_enabled=*|wl1_ssid=*|wl1_wsec=*|wl1_wpa_auth=*|wl1_akm=*|wl1_wpa_psk=*|wl1_crypto=*|wl1_auth=*|wl1_channel=*|wl1_radio=*|wl1_mode=*|wl1_closed=*|wl1_ap=*|wl1_infra=*|wl1_ifname=*|wl1_wme=*|lan_ifname=*|lan_ifnames=*|sb/1/ccode=*|sb/1/regrev=*) ;;
+            *) echo 'blocked NVRAM set key' >&2; exit 64 ;;
+          esac
+LINE 25
+          case "${2:-}" in
+            wl1_bss_enabled=*|wl1_ssid=*|wl1_wsec=*|wl1_wpa_auth=*|wl1_akm=*|wl1_wpa_psk=*|wl1_crypto=*|wl1_auth=*|wl1_channel=*|wl1_radio=*|wl1_mode=*|wl1_closed=*|wl1_ap=*|wl1_infra=*|wl1_ifname=*|wl1_wme=*|lan_ifname=*|lan_ifnames=*|sb/1/ccode=*|sb/1/regrev=*) ;;
+>           *) echo 'blocked NVRAM set key' >&2; exit 64 ;;
+          esac
+          ;;
+LINE 28
+          esac
+          ;;
+>       *) echo 'blocked NVRAM command; allowed: get/kernelset/set (RAM test only)' >&2; exit 64 ;;
+      esac
+      ;;
+LINE 31
+      esac
+      ;;
+>   wlconf)
+      [ "${1:-}" = wl1 ] && [ "${2:-}" = up ] || { echo 'blocked wlconf command' >&2; exit 64; }
+      ;;
+LINE 32
+      ;;
+    wlconf)
+>     [ "${1:-}" = wl1 ] && [ "${2:-}" = up ] || { echo 'blocked wlconf command' >&2; exit 64; }
+      ;;
+    wlctl)
+LINE 34
+      [ "${1:-}" = wl1 ] && [ "${2:-}" = up ] || { echo 'blocked wlconf command' >&2; exit 64; }
+      ;;
+>   wlctl)
+      case "$*" in
+        '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 ap'|'-i wl1 bss up') ;;
+LINE 36
+    wlctl)
+      case "$*" in
+>       '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 ap'|'-i wl1 bss up') ;;
+        *) echo 'blocked wlctl command' >&2; exit 64 ;;
+      esac
+LINE 37
+      case "$*" in
+        '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 ap'|'-i wl1 bss up') ;;
+>       *) echo 'blocked wlctl command' >&2; exit 64 ;;
+      esac
+      ;;
+LINE 40
+      esac
+      ;;
+>   nas)
+      # Embedded getopt string: B:g:h:i:I:k:r:K:l:m:N:p:s:t:v:w:d:ADSF
+      # Uppercase -H is NOT supported. This test uses only verified options.
+LINE 45
+      case "$*" in
+        '-F -i wl1 -A -m 128 -w 4 -s ERO1-RAM-TEST-2G -g 3600 -k ERO1-RAM-TEST-2026!') ;;
+>       *) echo 'blocked NAS invocation' >&2; exit 64 ;;
+      esac
+      ;;
+LINE 48
+      esac
+      ;;
+>   eapd)
+      case "$*" in '-nas wl1') ;; *) echo 'blocked EAPD invocation; expected OEM selector and interface: -nas wl1' >&2; exit 64 ;; esac
+      ;;
+LINE 49
+      ;;
+    eapd)
+>     case "$*" in '-nas wl1') ;; *) echo 'blocked EAPD invocation; expected OEM selector and interface: -nas wl1' >&2; exit 64 ;; esac
+      ;;
+  esac
+LINE 54
+  [ -x "$LOADER" ] || { echo 'OEM loader missing' >&2; exit 127; }
+  [ -x "$BASE/bin/$NAME" ] || { echo "OEM executable missing: $NAME" >&2; exit 127; }
+> export LD_PRELOAD="$GUARD"
+  exec "$LOADER" --library-path "$BASE/lib" "$BASE/bin/$NAME" "$@"
+FILE: C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\run-oem.sh
+LINE 3
+  #!/bin/sh
+  set -eu
+> BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+  LOADER="$BASE/lib/ld-linux.so.3"
+  GUARD="$BASE/lib/libnvram-commit-guard.so"
+LINE 5
+  BASE=/tmp/ero1-wifi-radio-enable-ram-test-20261221
+  LOADER="$BASE/lib/ld-linux.so.3"
+> GUARD="$BASE/lib/libnvram-commit-guard.so"
+  NAME=${1:-}
+  [ -n "$NAME" ] || { echo 'usage: run-oem.sh nvram|wlctl|wlconf|nas|eapd [args...]' >&2; exit 64; }
+LINE 7
+  GUARD="$BASE/lib/libnvram-commit-guard.so"
+  NAME=${1:-}
+> [ -n "$NAME" ] || { echo 'usage: run-oem.sh nvram|wlctl|wlconf|nas|eapd [args...]' >&2; exit 64; }
+  case "$NAME" in nvram|wlctl|wlconf|nas|eapd) ;; *) echo 'blocked OEM executable' >&2; exit 64 ;; esac
+  shift
+LINE 8
+  NAME=${1:-}
+  [ -n "$NAME" ] || { echo 'usage: run-oem.sh nvram|wlctl|wlconf|nas|eapd [args...]' >&2; exit 64; }
+> case "$NAME" in nvram|wlctl|wlconf|nas|eapd) ;; *) echo 'blocked OEM executable' >&2; exit 64 ;; esac
+  shift
+  case "$NAME" in
+LINE 11
+  shift
+  case "$NAME" in
+>   nvram)
+      case "${1:-}" in
+        get)
+LINE 15
+        get)
+          case "${2:-}" in
+>           boardtype|boardnum|boardrev|sb/1/devid|sb/1/boardflags|sb/1/pa2ga0|sb/1/ccode|sb/1/regrev|0:devid|0:boardtype|wl1_bss_enabled|wl1_ssid|wl1_wsec|wl1_wpa_auth|wl1_akm|wl1_wpa_psk|wl1_crypto|wl1_auth|wl1_channel|wl1_radio|wl1_closed|wl1_mode|wl1_ap|wl1_infra|wl1_ifname|wl1_wme) ;;
+            *) echo 'blocked NVRAM read key' >&2; exit 64 ;;
+          esac
+LINE 16
+          case "${2:-}" in
+            boardtype|boardnum|boardrev|sb/1/devid|sb/1/boardflags|sb/1/pa2ga0|sb/1/ccode|sb/1/regrev|0:devid|0:boardtype|wl1_bss_enabled|wl1_ssid|wl1_wsec|wl1_wpa_auth|wl1_akm|wl1_wpa_psk|wl1_crypto|wl1_auth|wl1_channel|wl1_radio|wl1_closed|wl1_mode|wl1_ap|wl1_infra|wl1_ifname|wl1_wme) ;;
+>           *) echo 'blocked NVRAM read key' >&2; exit 64 ;;
+          esac
+          ;;
+LINE 19
+          esac
+          ;;
+>       kernelset)
+          [ "${2:-}" = "$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt" ] || { echo 'blocked kernelset path' >&2; exit 64; }
+          ;;
+LINE 20
+          ;;
+        kernelset)
+>         [ "${2:-}" = "$BASE/calibration/ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt" ] || { echo 'blocked kernelset path' >&2; exit 64; }
+          ;;
+        set)
+LINE 24
+        set)
+          case "${2:-}" in
+>           wl1_bss_enabled=*|wl1_ssid=*|wl1_wsec=*|wl1_wpa_auth=*|wl1_akm=*|wl1_wpa_psk=*|wl1_crypto=*|wl1_auth=*|wl1_channel=*|wl1_radio=*|wl1_mode=*|wl1_closed=*|wl1_ap=*|wl1_infra=*|wl1_ifname=*|wl1_wme=*|sb/1/ccode=*|sb/1/regrev=*) ;;
+            *) echo 'blocked NVRAM set key' >&2; exit 64 ;;
+          esac
+LINE 25
+          case "${2:-}" in
+            wl1_bss_enabled=*|wl1_ssid=*|wl1_wsec=*|wl1_wpa_auth=*|wl1_akm=*|wl1_wpa_psk=*|wl1_crypto=*|wl1_auth=*|wl1_channel=*|wl1_radio=*|wl1_mode=*|wl1_closed=*|wl1_ap=*|wl1_infra=*|wl1_ifname=*|wl1_wme=*|sb/1/ccode=*|sb/1/regrev=*) ;;
+>           *) echo 'blocked NVRAM set key' >&2; exit 64 ;;
+          esac
+          ;;
+LINE 28
+          esac
+          ;;
+>       *) echo 'blocked NVRAM command; allowed: get/kernelset/set (RAM test only)' >&2; exit 64 ;;
+      esac
+      ;;
+LINE 31
+      esac
+      ;;
+>   wlconf)
+      [ "${1:-}" = wl1 ] && [ "${2:-}" = up ] || { echo 'blocked wlconf command' >&2; exit 64; }
+      ;;
+LINE 32
+      ;;
+    wlconf)
+>     [ "${1:-}" = wl1 ] && [ "${2:-}" = up ] || { echo 'blocked wlconf command' >&2; exit 64; }
+      ;;
+    wlctl)
+LINE 34
+      [ "${1:-}" = wl1 ] && [ "${2:-}" = up ] || { echo 'blocked wlconf command' >&2; exit 64; }
+      ;;
+>   wlctl)
+      case "$*" in
+        '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 bss up') ;;
+LINE 36
+    wlctl)
+      case "$*" in
+>       '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 bss up') ;;
+        *) echo 'blocked wlctl command' >&2; exit 64 ;;
+      esac
+LINE 37
+      case "$*" in
+        '-i wl1 revinfo'|'-i wl1 status'|'-i wl1 isup'|'-i wl1 radio'|'-i wl1 bss'|'-i wl1 channel'|'-i wl1 chanspec'|'-i wl1 ssid'|'-i wl1 radio on'|'-i wl1 up'|'-i wl1 ap 1'|'-i wl1 bss up') ;;
+>       *) echo 'blocked wlctl command' >&2; exit 64 ;;
+      esac
+      ;;
+LINE 40
+      esac
+      ;;
+>   nas)
+      # The exact ERO1 NAS binary rejects -P. Its embedded getopt string
+      # accepts -F (foreground), -H, -i, -A, -m, -w, -s, -g and -k.
+LINE 41
+      ;;
+    nas)
+>     # The exact ERO1 NAS binary rejects -P. Its embedded getopt string
+      # accepts -F (foreground), -H, -i, -A, -m, -w, -s, -g and -k.
+      case "$*" in
+LINE 42
+    nas)
+      # The exact ERO1 NAS binary rejects -P. Its embedded getopt string
+>     # accepts -F (foreground), -H, -i, -A, -m, -w, -s, -g and -k.
+      case "$*" in
+        '-F -H 34954 -i wl1 -A -m 128 -w 4 -s ERO1-RAM-TEST-2G -g 3600 -k ERO1-RAM-TEST-2026!') ;;
+LINE 45
+      case "$*" in
+        '-F -H 34954 -i wl1 -A -m 128 -w 4 -s ERO1-RAM-TEST-2G -g 3600 -k ERO1-RAM-TEST-2026!') ;;
+>       *) echo 'blocked NAS invocation' >&2; exit 64 ;;
+      esac
+      ;;
+LINE 48
+      esac
+      ;;
+>   eapd)
+      [ "$#" -eq 0 ] || { echo 'blocked EAPD arguments' >&2; exit 64; }
+      ;;
+LINE 49
+      ;;
+    eapd)
+>     [ "$#" -eq 0 ] || { echo 'blocked EAPD arguments' >&2; exit 64; }
+      ;;
+  esac
+LINE 54
+  [ -x "$LOADER" ] || { echo 'OEM loader missing' >&2; exit 127; }
+  [ -x "$BASE/bin/$NAME" ] || { echo "OEM executable missing: $NAME" >&2; exit 127; }
+> export LD_PRELOAD="$GUARD"
+  exec "$LOADER" --library-path "$BASE/lib" "$BASE/bin/$NAME" "$@"
+
+========== ORIGINAL PAYLOAD FILE INVENTORY ==========
+2640 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\run-oem.sh
+19369 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\RUN-WIFI-RADIO-ENABLE-RAM-TEST.sh
+46888 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\bin\eapd
+92088 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\bin\nas
+14164 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\bin\nvram
+71392 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\bin\wlconf
+5536 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\bin\wlctl
+10646 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\calibration\ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt
+138508 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\ld-linux.so.3
+17812 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libbcm_boardctl.so
+5388 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libbcm_crc.so
+71808 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libbcm_flashutil.so
+1242964 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libc.so.6
+9584 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libcms_msg.so
+146208 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libcms_util.so
+30208 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libcrypt.so.1
+9736 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libdl.so.2
+120500 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libgcc_s.so.1
+714224 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libm.so.6
+4052 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libnvram-commit-guard.so
+4960 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libnvram.so
+92700 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libpthread.so.0
+79592 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libwlbcmcrypto.so
+115604 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libwlbcmshared.so
+31128 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libwlcsm.so
+680816 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221\payload\lib\libwlctl.so
+
+========== ALTERNATE PAYLOAD FILE INVENTORY ==========
+2516 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\run-oem.sh
+12723 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\RUN-WIFI-RADIO-ENABLE-RAM-TEST.sh
+46888 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\bin\eapd
+92088 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\bin\nas
+14164 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\bin\nvram
+71392 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\bin\wlconf
+5536 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\bin\wlctl
+10646 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\calibration\ERO1-FACTORY-RADIO-CALIBRATION-RAM-ONLY.txt
+138508 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\ld-linux.so.3
+17812 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libbcm_boardctl.so
+5388 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libbcm_crc.so
+71808 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libbcm_flashutil.so
+1242964 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libc.so.6
+9584 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libcms_msg.so
+146208 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libcms_util.so
+30208 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libcrypt.so.1
+9736 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libdl.so.2
+120500 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libgcc_s.so.1
+714224 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libm.so.6
+4052 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libnvram-commit-guard.so
+4960 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libnvram.so
+92700 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libpthread.so.0
+79592 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libwlbcmcrypto.so
+115604 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libwlbcmshared.so
+31128 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libwlcsm.so
+680816 bytes | C:\ERO1_TFTP\new folder\ERO1-FIX7-WIFI-RADIO-ENABLE-RAM-TEST-20261221-NAS-FOREGROUND-FIX\payload\lib\libwlctl.so
