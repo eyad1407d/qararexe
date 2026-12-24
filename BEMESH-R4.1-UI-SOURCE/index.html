@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10191e">
+  <meta name="description" content="Be Mesh — لوحة الإدارة الموحدة للراوتر ERO1">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <title>Be Mesh | الإدارة الموحدة</title>
+  <!-- HTTP is the primary local management URL; do not force a certificate page. -->
+  <link rel="stylesheet" href="/be-mesh/app.css?v=22.0.0">
+  <script defer src="/be-mesh/app.js?v=22.0.0"></script>
+</head>
+<body>
+<div class="app-shell" id="app-shell" hidden>
+  <header class="sidebar" id="sidebar">
+    <div class="nav-head">
+      <a class="brand" href="#overview">
+        <span class="brand-symbol"><i></i><i></i><i></i></span>
+        <span class="brand-word"><b>Be Mesh</b><small data-i18n="tagline">مركز التحكم الموحد</small></span>
+      </a>
+      <div class="head-tools"><input id="settings-search" class="settings-search" type="search" placeholder="ابحث عن إعداد أو وظيفة…" aria-label="البحث في الإعدادات" autocomplete="off"><select id="theme-selector" aria-label="المظهر"><option value="aurora">داكن</option><option value="ocean">أزرق بحري</option><option value="forest">أخضر</option></select><button id="login-open" class="login-btn" type="button"><span>خروج</span></button></div>
+<nav class="main-nav subnav-row" aria-label="أقسام Be Mesh الرئيسية">
+        <button class="nav-group-button active" type="button" data-nav-group="overview" data-i18n="navOverview">الرئيسية</button>
+        <div class="subnav" data-subnav="overview">
+        <button class="nav-link selected" type="button" data-page="overview" data-i18n="overview">الرئيسية</button>
+      </div>
+        <button class="nav-group-button" type="button" data-nav-group="connectivity" data-i18n="navConnectivity">الاتصال اللاسلكي والإنترنت</button>
+        <div class="subnav" data-subnav="connectivity" hidden>
+        <button class="nav-link" type="button" data-page="wireless" data-i18n="wireless">Wi-Fi والنطاقان</button>
+        <button class="nav-link" type="button" data-page="internet" data-i18n="internet">مصادر الإنترنت</button>
+      </div>
+        <button class="nav-group-button" type="button" data-nav-group="local" data-i18n="navLocalNetwork">الشبكة المحلية والعملاء</button>
+        <div class="subnav" data-subnav="local" hidden>
+        <button class="nav-link" type="button" data-page="devices" data-i18n="devices">الأجهزة المتصلة</button>
+        <button class="nav-link" type="button" data-page="network" data-i18n="network">الشبكة المحلية</button>
+        <button class="nav-link" type="button" data-page="bridge" data-i18n="bridge">الجسور</button>
+        <button class="nav-link" type="button" data-page="dhcp" data-i18n="dhcp">DHCP و DNS</button>
+      </div>
+        <button class="nav-group-button" type="button" data-nav-group="policy" data-i18n="navPolicy">التوجيه والحماية والأداء</button>
+        <div class="subnav" data-subnav="policy" hidden>
+        <button class="nav-link" type="button" data-page="routing" data-i18n="routing">التوجيه والمسارات</button>
+        <button class="nav-link" type="button" data-page="qos" data-i18n="qos">جودة الخدمة والنطاق</button>
+        <button class="nav-link" type="button" data-page="security" data-i18n="security">الحماية والجدار</button>
+      </div>
+        <button class="nav-group-button" type="button" data-nav-group="administration" data-i18n="navAdministration">الإدارة والنظام</button>
+        <div class="subnav" data-subnav="administration" hidden>
+        <button class="nav-link" type="button" data-page="services" data-i18n="services">الخدمات والمهام</button>
+        <button class="nav-link" type="button" data-page="users" data-i18n="users">المستخدمون والصلاحيات</button>
+        <button class="nav-link" type="button" data-page="system" data-i18n="system">النظام</button>
+        <button class="nav-link" type="button" data-page="diagnostics" data-i18n="diagnostics">التشخيص والإصلاح</button>
+      </div>
+        <button class="nav-group-button" type="button" data-nav-group="tools" data-i18n="navTools">الأدوات والملفات</button>
+        <div class="subnav" data-subnav="tools" hidden>
+        <button class="nav-link" type="button" data-page="backup" data-i18n="backup">النسخ والاستعادة</button>
+        <button class="nav-link" type="button" data-page="files" data-i18n="files">مدير الملفات</button>
+        <button class="nav-link" type="button" data-page="usb" data-i18n="usb">USB والتخزين</button>
+        <button class="nav-link" type="button" data-page="advanced" data-i18n="advanced">الإعدادات المتقدمة</button>
+      </div>
+      </nav>
+      <div class="header-presence"><i class="presence-led"></i><span data-i18n="routerReady">حالة الراوتر</span><small>RAM</small></div>
+    </div>
+  </header>
+
+  <div class="main-area">
+    
+    <main id="page-content" aria-live="polite">
+      <div class="loading-state"><span class="spinner"></span><p>جارٍ تحميل لوحة Be Mesh…</p></div>
+    </main>
+    <footer class="app-footer"><span>Be Mesh · ERO1</span><span data-i18n="footer">كل تغييرات هذه النسخة مؤقتة في RAM فقط.</span></footer>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="login-modal" class="modal-backdrop">
+  <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="login-title">
+    <button id="language" class="language-btn" type="button">EN</button><span class="modal-kicker">BE MESH · ADMIN</span>
+    <h2 id="login-title" data-i18n="loginTitle">تسجيل دخول المدير</h2>
+    <p data-i18n="loginText">أدخل كلمة مرور مدير الراوتر لفتح لوحة الإدارة.</p>
+    <div class="fixed-user" hidden><span>اسم المستخدم</span><strong>root</strong><input id="login-user" type="hidden" value="root" autocomplete="username"></div>
+    <label for="login-password" data-i18n="password">كلمة المرور</label>
+    <input id="login-password" type="password" autocomplete="current-password" autofocus>
+    <div id="login-error" class="inline-error" hidden></div>
+    <button id="login-submit" class="primary-btn" type="button" data-i18n="login">تسجيل الدخول</button>
+    <p class="security-hint" data-i18n="loginHint">تنبيه: HTTP لا يشفّر كلمة المرور. استخدم كابل الإدارة أو شبكة موثوقة فقط، ولا تسجّل الدخول عبر Wi-Fi مفتوحة. غيّر كلمة مرور root فورًا.</p>
+  </section>
+</div>
+</body>
+</html>
